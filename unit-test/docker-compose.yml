@@ -16,6 +16,8 @@ services:
 
   app:
     container_name: cloudkosh-unit-test-server
+    depends_on:
+      - cloudkosh-pg-unit-test-db
     image: cloudkosh-unit-test-server
     build:
       context: ../
