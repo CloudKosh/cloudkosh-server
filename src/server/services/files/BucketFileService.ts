@@ -57,8 +57,8 @@ export default class BucketFileService {
                 // this is long term link
                 // not a temp file link
                 const first = files[0];
-                await unlink(lf.path);
-                await link(first.path, lf.path);
+                await unlink(f.path);
+                await link(first.path, f.path);
                 return;
             }
 
