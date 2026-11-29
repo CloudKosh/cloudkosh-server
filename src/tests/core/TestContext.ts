@@ -35,13 +35,16 @@ async function init() {
     await db.saveChanges();
 
     // add storages...
-    db.namespaceStorages.add({
+    db.namespaceStorages.statements.insert({
         type: "disk",
         root: "/tmp/s1",
-        namespaceID: ns.id
+        name: "disk",
+        namespaceID: ns.id,        
     });
 
     await db.saveChanges();
+
+    await db.namespaces.withKeys({ id: ns.id}).update({ isReady: true });
 
     return { namespace: ns, user, accessKey, secretAccessKey };
 }
