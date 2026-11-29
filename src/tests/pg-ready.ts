@@ -10,14 +10,19 @@ import sleep from "../common/sleep.js";
                 "-c", `SELECT CASE WHEN pg_is_in_recovery() THEN 'RECOVERING' ELSE 'READY' END;`
             ], {
                 env: {
+                    PGHOST: globalEnv.db.host,
                     PGPASSWORD: globalEnv.db.password
                 },
+                encoding: "utf-8",
             });
-            if(r.output.join("\n").includes("READY")) {
+            const text = r.stdout + "\n" + r.stderr;
+            console.log(text);
+            if(text.includes("READY")) {
                 break;
             }
-        } catch {
-            // do nothing...     
+        } catch (error) {
+            // do nothing...
+            console.error(error);     
         }
 
         console.log("postgres not ready yet");
