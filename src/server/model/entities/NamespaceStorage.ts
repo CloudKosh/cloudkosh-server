@@ -45,7 +45,7 @@ export default class NamespaceStorage {
     @Column({ dataType: "Char", length: 100, enum: storageTypes })
     type: storageTypesType;
 
-    @Column({ dataType: "Char", length: 200, nullable: true })
+    @Column({ dataType: "Char", length: 200 })
     bucket: string;
 
     @Column({ dataType: "Char", length: 200, nullable: true })

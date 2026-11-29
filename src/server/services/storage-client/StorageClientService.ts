@@ -58,10 +58,10 @@ export default class StorageClientService {
             case "azure-blobs":
 
                 const connectionString = this.es.general.decrypt(encryptedConnectionString);
-                return new AzureBlobStorageClient(connectionString, container, root);
+                return new AzureBlobStorageClient(connectionString, container ?? bucket, root);
 
             case "disk":
-                return new DiskStorageClient(root);
+                return new DiskStorageClient(bucket, root);
 
         }
 

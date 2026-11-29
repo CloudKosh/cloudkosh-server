@@ -37,7 +37,7 @@ async function init() {
     // add storages...
     db.namespaceStorages.statements.insert({
         type: "disk",
-        root: "/tmp/s1",
+        bucket: "/tmp/s1",
         name: "disk",
         namespaceID: ns.id,        
     });
