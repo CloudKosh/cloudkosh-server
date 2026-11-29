@@ -23,9 +23,7 @@ COPY package*.json ./
 
 RUN --mount=type=cache,target=/root/.npm npm install --omit=dev --cache /root/.npm --prefer-offline
 
-COPY index.js ./
 COPY content ./content
-
+COPY *.js ./
 COPY src ./src
 COPY dist ./dist
-COPY dev.js ./
