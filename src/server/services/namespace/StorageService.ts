@@ -67,7 +67,9 @@ export default class StorageService {
 
         await db.storageContents
             .withKeys({ storageID, contentID })
-            .update({ ready: true });
+            .updateOrInsert({
+                ready: true
+        });
 
         await tx.commit();
     }
