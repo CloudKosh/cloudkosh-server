@@ -5,10 +5,7 @@ import Namespace from "./Namespace.js";
 import Index from "@entity-access/entity-access/dist/decorators/Index.js";
 import type StorageContent from "./StorageContent.js";
 import { JsonProperty } from "@entity-access/server-pages/dist/services/ModelService.js";
-
-const storageTypes = [ "s3", "disk" ] as const;
-export type storageType = typeof storageTypes[number];
-
+import { storageTypes, storageTypesType } from "./storageTypes.js";
 
 @Table("NamespaceStorages")
 @Index({
@@ -45,7 +42,7 @@ export default class NamespaceStorage {
     writePriority: number;
 
     @Column({ dataType: "Char", length: 100, enum: storageTypes })
-    type: storageType;
+    type: storageTypesType;
 
     @Column({ dataType: "Char", length: 200 })
     bucket: string;

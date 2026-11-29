@@ -6,9 +6,7 @@ import Namespace from "./Namespace.js";
 import Bucket from "./Bucket.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
-
-const sourceTypes = [ "s3", "azure-blob", "cloud-kosh-ns", "cloud-kosh-bucket" ] as const;
-export type sourceTypesType = typeof sourceTypes[number];
+import { storageTypes, storageTypesType } from "./storageTypes.js";
 
 const statusTypes = [ "started", "failed", "completed" ] as const;
 export type statusType = typeof statusTypes[number];
@@ -44,8 +42,8 @@ export default class ImportTask {
     @Column({ dataType: "Char", nullable: true})
     nextToken: string;
 
-    @Column({ dataType: "Char", length: 20, enum: sourceTypes})
-    sourceType: sourceTypesType;
+    @Column({ dataType: "Char", length: 20, enum: storageTypes})
+    sourceType: storageTypesType;
 
     @Column({ dataType: "Char", nullable: true})
     root: string;
