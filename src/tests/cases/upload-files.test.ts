@@ -20,4 +20,6 @@ export default async function() {
 
     strictEqual(await readFile(filePath, "utf-8"), t);
 
+    console.log(`Files are equal`);
+
 }
