@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { globalEnv } from "../globalEnv.js";
 import sleep from "../common/sleep.js";
+import { spawnPromise } from "../common/spawnPromise.js";
 
     for(;;) {
         try {
-            const r = spawnSync("/usr/bin/psql", [
+            const { all } = await spawnPromise("/usr/bin/psql", [
                 "-h", globalEnv.db.host ,
                 "-U", globalEnv.db.user,
                 "-c", `SELECT CASE WHEN pg_is_in_recovery() THEN 'RECOVERING' ELSE 'READY' END;`
@@ -13,11 +14,8 @@ import sleep from "../common/sleep.js";
                     PGHOST: globalEnv.db.host,
                     PGPASSWORD: globalEnv.db.password
                 },
-                encoding: "utf-8",
             });
-            const text = r.stdout + "\n" + r.stderr;
-            console.log(text);
-            if(text.includes("READY")) {
+            if(all.includes("READY")) {
                 break;
             }
         } catch (error) {
