@@ -63,13 +63,15 @@ export default class LoginSessionService {
         const expiry = DateTime.now.addDays(1).asJSDate;
         const dateUpdated = DateTime.now;
 
+        const verificationToken = globalEnv.isTestMode ? 123456 : randomInt(111111,999999);
+
         const s = await this.db.loginSessions.statements.insert({
             expiry: DateTime.from(expiry),
             userID,
             status: "verification-pending",
             start: dateUpdated,
             invalid: false,
-            verificationToken: randomInt(111111,999999),
+            verificationToken,
             dateUpdated,
             ipAddress,
         });

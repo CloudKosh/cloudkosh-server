@@ -1,0 +1,69 @@
+import { ServiceProvider } from "@entity-access/entity-access/dist/di/di.js";
+import { globalServices } from "../../globalServices.js";
+import KoshDbContext from "../../server/model/KoshDbContext.js";
+import AppServer from "../../AppServer.js";
+import EncryptionService from "../../server/services/encryption/EncryptionService.js";
+import CloudKoshClient from "@cloudkosh/client/dist/CloudKoshClient.js";
+
+
+async function init() {
+    const ws = new AppServer();
+    await ws.start();
+
+    // seed test access key
+    using scope = ServiceProvider.createScope(globalServices);
+    const db = scope.resolve(KoshDbContext);
+    const es = scope.resolve(EncryptionService);
+    db.verifyFilters = false;
+
+    const user = await db.users.asQuery().first();
+
+    const secretAccessKey = `12345`;
+    
+    const at = await db.accessTokens.statements.insert({
+        userID: user.userID,
+        encryptedSecret: es.general.encrypt(secretAccessKey)
+    });
+
+    const accessKey = at.tokenID;
+
+    const ns = db.namespaces.add({
+        name: "ns1"
+    });
+
+    await db.saveChanges();
+
+    return { namespace: ns, user, accessKey, secretAccessKey };
+}
+
+const initPromise = init();
+
+export default class TestContext implements Disposable {
+    static async create() {
+        const scope = globalServices.createScope();
+        return new TestContext(scope, await initPromise);
+    }
+
+    constructor(
+        public readonly scope: ServiceProvider,
+        public readonly config: Awaited<ReturnType<typeof init>>,
+        public readonly db = scope.resolve(KoshDbContext),
+    ) {
+
+    }
+
+    [Symbol.dispose]() {
+        return this.scope[Symbol.dispose]();
+    }
+
+    createClient() {
+        return CloudKoshClient.connect({
+            host: "localhost",
+            namespace: this.config.namespace.name,
+            bucket: "b1",
+            accessKey: this.config.accessKey,
+            secretAccessKey: this.config.secretAccessKey
+        })
+    }
+
+}

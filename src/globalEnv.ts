@@ -10,7 +10,7 @@ const packageJson = JSON.parse(readFileSync(packageJsonPath , "utf-8"));
 
 const { version } = packageJson;
 
-const isTestMode = /true/i.test(process.env.CLOUD_KOSH_TEST_MODE || "false");
+const isTestMode = /true|yes/i.test(process.env.CLOUD_KOSH_TEST_MODE || process.env.NODE_TEST || "false");
 
 const serverID = process.env.CLOUD_KOSH_SERVER_ID || hostname();
 

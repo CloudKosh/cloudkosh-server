@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "unit-test": "node --enable-source-maps ./test.js",
     "push": "git add -A && git commit -m \"dep vb\" && npm version patch",
     "local-test": "node --enable-source-maps ./dist/tests/test.js",
     "postversion": "git push --follow-tags",
@@ -42,6 +43,7 @@
     "undici": "^8.12.3"
   },
   "devDependencies": {
+    "@cloudkosh/client": "^1.0.7",
     "@types/mime-types": "^3.0.1",
     "@types/node": "^26.6.5",
     "@typescript-eslint/eslint-plugin": "^6.6.0",

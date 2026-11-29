@@ -1,0 +1,53 @@
+# docker-compose.yml
+version: "3"
+services:
+
+  cloudkosh-pg-unit-test-db:
+    image: postgis/postgis:18-3.6-alpine
+    container_name: cloudkosh-pg-unit-test-db
+    environment:
+      - POSTGRES_PASSWORD=abcd123
+    ports:
+      - 5432:5432
+    volumes:
+      - ck-test-sockets:/var/run/postgresql
+    networks:
+      - ckt_network    
+
+  app:
+    container_name: cloudkosh-unit-test-server
+    image: cloudkosh-unit-test-server
+    build:
+      context: ../
+      dockerfile: Dockerfile
+    environment:
+      - PORT=8080
+      - CLOUD_KOSH_DB_SSL=false
+      - CLOUD_KOSH_PUBLIC_KEY=92349239434797
+      - CLOUDKOSH_TEST_MODE=true
+      - CLOUD_KOSH_DB_HOST=/var/run/postgresql
+      - NODE_TEST=yes
+      - PG_TEST=test
+    entrypoint: ["/sbin/tini", "--", "npm", "run", "unit-test"]
+    volumes:
+      - ck-test-sockets:/var/run/postgresql
+      - ck-test-sockets:/sockets
+      - ck-test-cache:/cache
+    ports:
+      - 9229:9229
+      - 5432:5432
+    networks:
+      - ckt_network
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+
+volumes:
+  ck-test-sockets:
+    external: false
+  ck-test-cache:
+    external: false
+
+networks:
+  ckt_network:
+    driver: bridge
