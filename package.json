@@ -46,6 +46,7 @@
     "@cloudkosh/client": "^1.0.7",
     "@types/mime-types": "^3.0.1",
     "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
     "@typescript-eslint/eslint-plugin": "^6.6.0",
     "@typescript-eslint/parser": "^6.6.0",
     "cssnano": "^7.0.6",
