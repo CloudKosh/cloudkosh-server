@@ -8,6 +8,7 @@ import CloudKoshClient from "@cloudkosh/client/dist/CloudKoshClient.js";
 
 async function init() {
     const ws = new AppServer();
+    await ws.init(true);
     await ws.start();
 
     // seed test access key
