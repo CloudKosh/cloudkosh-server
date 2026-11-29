@@ -34,6 +34,14 @@ async function init() {
 
     await db.saveChanges();
 
+    // add storages...
+    db.namespaceStorages.add({
+        type: "disk",
+        root: "/tmp/s1"
+    });
+
+    await db.saveChanges();
+
     return { namespace: ns, user, accessKey, secretAccessKey };
 }
 
@@ -59,11 +67,12 @@ export default class TestContext implements Disposable {
 
     createClient() {
         return CloudKoshClient.connect({
-            host: "localhost",
+            host: "localhost:8080",
             namespace: this.config.namespace.name,
             bucket: "b1",
             accessKey: this.config.accessKey,
-            secretAccessKey: this.config.secretAccessKey
+            secretAccessKey: this.config.secretAccessKey,
+            secure: false
         })
     }
 

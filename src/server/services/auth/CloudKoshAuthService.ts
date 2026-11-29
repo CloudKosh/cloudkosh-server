@@ -6,6 +6,7 @@ import { SessionUser } from "@entity-access/server-pages/dist/core/SessionUser.j
 import { IAuthorizationCookie } from "@entity-access/server-pages/dist/services/IAuthorizationCookie.js";
 import KoshDbContext from "../../model/KoshDbContext.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
+import EncryptionService from "../encryption/EncryptionService.js";
 interface IUserInfo {
     sessionID: number;
     userID?: number;
@@ -24,6 +25,9 @@ export default class CloudKoshAuthService extends AuthorizationService {
     @Inject
     ms: MessagingService;
 
+    @Inject
+    es: EncryptionService;
+
     constructor() {
         super();
         process.nextTick(() => {
@@ -38,7 +42,9 @@ export default class CloudKoshAuthService extends AuthorizationService {
     }) {
         const { authorization, ip } = p;
         if (authorization) {
-            await this.authorizeAccessToken(authorization, ip, user);
+            const at = Buffer.from(authorization.split(" ").at(-1), "base64").toString("utf-8");
+            // console.log(`authorization - ${authorization} - ${at}`)
+            await this.authorizeAccessToken(at.split("1").at(-1), ip, user);
         }
         return await super.authorizeRequest(user, p);
     }
@@ -140,5 +146,12 @@ export default class CloudKoshAuthService extends AuthorizationService {
         }
     }
 
+    async encode(sessionID: any): Promise<string> {
+        return this.es.general.encrypt(sessionID);
+    }
+
+    async decode(sessionID: any): Promise<string> {
+        return this.es.general.decrypt(sessionID);
+    }
 
 }

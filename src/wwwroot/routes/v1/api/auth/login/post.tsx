@@ -30,6 +30,8 @@ export default class extends Page {
 
         const { key, nonce, sha256Base64 } = this.body;
 
+        // console.log(JSON.stringify(this.body));
+
         const decoded = this.es.general.decrypt(nonce);
         if(!decoded.startsWith(globalEnv.publicKey)) {
             throw new EntityAccessError(`Invalid nonce`);
@@ -42,16 +44,21 @@ export default class extends Page {
 
         const decryptedSecret = this.es.general.decrypt(at.encryptedSecret);
 
-        const h = this.hash.hash(decryptedSecret, nonce); 
+        // if(globalEnv.isTestMode) {
+        //     console.log(`decryptedSecret = ${decryptedSecret}`)
+        // }
+
+        const h = this.hash.hashBase64(nonce + decryptedSecret); 
         if(sha256Base64 !== h) {
-            throw new EntityAccessError(`Invalid secret`);
+            throw new EntityAccessError(`Invalid secret ${sha256Base64} !== ${h}`);
         }
 
         await this.db.accessTokens.withKeys({ tokenID: key}).update({ lastUsed: DateTime.now });
 
-        const { userID } = at[0] ;
+        const { userID } = at ;
 
         const result = await this.ls.create({ userID, ipAddress: this.request.remoteIPAddress });
+        // console.log(`authorization was ${result.authorization}`)
         return this.json(result);
     }
 }

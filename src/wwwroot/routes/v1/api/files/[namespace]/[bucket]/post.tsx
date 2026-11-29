@@ -22,8 +22,13 @@ export default class extends Page {
 
     async run() {
 
+
+        const contentType = this.request.headers["content-type"];
+
+        console.log( JSON.stringify({ contentType }))
+
         // based on content type we will prepare...
-        if(this.request.headers["content-type"] === "multipart/form-data") {
+        if(/^multipart\/form-data/i.test(contentType)) {
             await Prepare.parseForm(this);
         } else {
             // not yet supported...

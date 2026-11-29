@@ -5,11 +5,15 @@ import { createHash, hash } from "node:crypto";
 @RegisterSingleton
 export default class HashService {
 
-    hash(text: string, salt = "") {
-        if(!text) {
+    hash(text: string, salt?) {
+        if(!salt) {
             text = salt + text;
         }
         return hash("sha256", text, "buffer")
+    }
+
+    hashBase64(text: string) {
+        return hash("sha256", text, "base64")
     }
 
     async hashFile(file: LocalFile) {

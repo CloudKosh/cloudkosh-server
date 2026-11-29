@@ -2,6 +2,8 @@ import Inject, { RegisterScoped } from "@entity-access/entity-access/dist/di/di.
 import KoshDbContext from "../../model/KoshDbContext.js";
 import { SessionUser } from "@entity-access/server-pages/dist/core/SessionUser.js";
 import CacheService from "../cache/CacheService.js";
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
+import Namespace from "../../model/entities/Namespace.js";
 
 @RegisterScoped
 export default class BucketService {
@@ -12,17 +14,44 @@ export default class BucketService {
 
     @Inject cacheService: CacheService;
 
-    getBucket(namespace: string, bucket: string, mode: "read" | "modify" = "read") {
-        const key = `${mode}-${this.sessionUser.userID}-${namespace}-${bucket}`;
-        return this.cacheService.appCache
-            .getOrCreateAsync(key, async () => this.db.buckets
+    async getBucket(namespace: string, bucket: string, mode: "read" | "modify" = "read") {
+
+        const nsKey = `${mode}-${this.sessionUser.userID}-${namespace}`
+        const ns: Namespace = await this.cacheService.appCache.getOrCreateAsync(nsKey, async () => this.db.namespaces
                 .filtered(mode)
                 .where({ namespace, bucket },
                     (x, p) =>
-                        x.namespace.name === p.namespace
-                        && x.name === p.bucket
+                        x.name === p.namespace
                 )
                 .first()
+        );
+
+        if(!ns) {
+            throw new EntityAccessError(`Access denied`);
+        }
+
+        const key = `${mode}-${this.sessionUser.userID}-${namespace}-${bucket}`;
+        return this.cacheService.appCache
+            .getOrCreateAsync(key, async () => {
+                    let b = await this.db.buckets
+                        .filtered(mode)
+                        .where({ namespace, bucket },
+                            (x, p) =>
+                                x.namespace.name === p.namespace
+                                && x.name === p.bucket
+                        )
+                        .first();
+
+                    if(!b) {
+                        b = this.db.buckets.add({
+                            namespaceID: ns.id,
+                            name: bucket
+                        });
+
+                        await this.db.saveChanges();
+                    }
+                    return b;
+                }
             );
         
     }
