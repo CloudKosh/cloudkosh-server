@@ -8,6 +8,7 @@ import NamespaceContent from "../../model/entities/NamespaceContent.js";
 import DbLockService from "../db-lock/DbLockService.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import StorageClient from "../storage-client/StorageClientService.js";
+import NamespaceStorage from "../../model/entities/NamespaceStorage.js";
 
 @RegisterSingleton
 export default class StorageService {
@@ -33,11 +34,26 @@ export default class StorageService {
             .orderByDescending((x) => x.writePriority)
             .first();
 
+        await this.saveTo(db, content, storage, file);
+    }
+
+    async saveTo(
+        db: KoshDbContext,
+        content: NamespaceContent,
+        storage: NamespaceStorage,
+        file: LocalFile) {
+
         const { storageID } = storage;
         const { contentID } = content;
 
         // this will prevent simultaneous writes...
         await using _lock = await this.dbLocks.lock(`save-${storageID}-${contentID}`);
+
+        // check if it is already saved...
+        const existing = await db.storageContents.withKeys({  storageID, contentID}).select();
+        if(existing?.ready) {
+            return;
+        }
 
         await using tx = await db.connection.createTransaction();
 
@@ -56,8 +72,16 @@ export default class StorageService {
         await tx.commit();
     }
 
-    async download({ namespaceID, contentID }) {
-        const cached = await this.diskCache.getOrCreateAsync(`${namespaceID}/${contentID}`, async (lf) => {
+    async download({ namespaceID, contentID, keyPath }: Partial<NamespaceContent>) {
+        /**
+         * Since keyPath already contains two folders,
+         * we want to avoid created too many nested folders.
+         *
+         * contentID is already unique, so we don't need to
+         * add namespaceID to path
+         */
+        const path = `${keyPath}-${BigInt(contentID).toString(36)}`;
+        const cached = await this.diskCache.getOrCreateAsync(path, async (lf) => {
             using scope = ServiceProvider.createScope(this);
             const db = scope.resolve(KoshDbContext);
                 const sc = await db.storageContents

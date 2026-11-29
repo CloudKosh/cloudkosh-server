@@ -5,6 +5,7 @@ import S3StorageClient from "./S3StorageClient.js";
 import type StorageClient from "./StorageClient.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import AzureBlobStorageClient from "./AzureBlobStorageClient.js";
+import DiskStorageClient from "./DiskStorgeClient.js";
 
 export interface IRemoteStorage {
     sourceType?: "s3" | "azure-blobs" | "azure-blob" | "cloud-kosh-bucket" | "cloud-kosh-ns" | "disk";
@@ -58,6 +59,9 @@ export default class StorageClientService {
 
                 const connectionString = this.es.general.decrypt(encryptedConnectionString);
                 return new AzureBlobStorageClient(connectionString, container, root);
+
+            case "disk":
+                return new DiskStorageClient(root);
 
         }
 

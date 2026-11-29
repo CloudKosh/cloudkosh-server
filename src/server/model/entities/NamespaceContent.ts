@@ -18,6 +18,13 @@ import Index from "@entity-access/entity-access/dist/decorators/Index.js";
     ],
     filter: (x) => x.ready === false
 })
+// @Index({
+//     name: "IX_NamespaceContent_Sync",
+//     columns: [
+//         { name: (x) => x.namespaceID, descending: false },
+//         { name: (x) => x.dateCreated, descending: false }
+//     ]
+// })
 export default class NamespaceContent {
 
     @Column({dataType: "BigInt", key: true, generated: "identity"})

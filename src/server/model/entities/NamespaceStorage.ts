@@ -6,6 +6,7 @@ import Index from "@entity-access/entity-access/dist/decorators/Index.js";
 import type StorageContent from "./StorageContent.js";
 import { JsonProperty } from "@entity-access/server-pages/dist/services/ModelService.js";
 import { storageTypes, storageTypesType } from "./storageTypes.js";
+import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 
 @Table("NamespaceStorages")
 @Index({
@@ -61,6 +62,9 @@ export default class NamespaceStorage {
 
     @Column({ dataType: "Char", length: 400, nullable: true })
     encryptedSecretAccessKey: string;
+
+    @Column({ dataType: "DateTime", nullable: true})
+    lastSync: DateTime;
 
     @JsonProperty({})
     secretAccessKey: string;
