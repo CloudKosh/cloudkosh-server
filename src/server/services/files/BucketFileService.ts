@@ -10,6 +10,7 @@ import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import path from "path";
 import { link, unlink } from "fs/promises";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
+import { existsSync } from "fs";
 
 @RegisterScoped
 export default class BucketFileService {
@@ -57,7 +58,9 @@ export default class BucketFileService {
                 // this is long term link
                 // not a temp file link
                 const first = files[0];
-                await unlink(f.path);
+                if(existsSync(f.path)) {
+                    await unlink(f.path);
+                }
                 await link(first.path, f.path);
                 return;
             }
