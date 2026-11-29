@@ -43,8 +43,14 @@ export default class NamespaceStorageEvents extends AuthenticatedEvents<Namespac
     async afterInsert(entity: NamespaceStorage, entry: ChangeEntry<NamespaceStorage>) {
         // set ready only if one remote storage is added...
         await this.db.namespaces.where(entity, (x, p) => x.id === p.namespaceID && x.storages.some((s) => s.type === "s3"))
-            .trace(console.log)
             .update((x) => ({ isReady: true }));
+
+        // increase write priority
+        // of other storages
+        // as this will lag replication
+        await this.db.namespaceStorages.where(entity, (x, p) => x.namespaceID === p.namespaceID
+            && x.storageID !== p.storageID)
+            .update((x) => ({ writePriority: x.writePriority + 1 }));
     }
 
     async beforeDelete(entity: NamespaceStorage, entry: ChangeEntry<NamespaceStorage>) {
