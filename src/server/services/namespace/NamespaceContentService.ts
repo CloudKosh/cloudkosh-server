@@ -46,7 +46,7 @@ export default class NamespaceContentService {
                     (x, p) => x.contentID === p.contentID && x.ready === true
                 )
                 .orderByDescending((x) => x.storage.readPriority)
-                .include((x) => [x.storage])
+                .include((x) => [x.storage, x.content])
                 .first();
 
             await this.storageService.downloadTo(storageContent, lf);
