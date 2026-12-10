@@ -36,7 +36,7 @@ export default async function() {
 
     assert.equal(originalFileContent, downloadedContent);
 
-    await assertRun("aws", ["s3", "sync", `s3://${bucket}/b1/file.txt`, "/tmp/b1", "*"], options);
+    await assertRun("aws", ["s3", "sync", `s3://${bucket}/b1`, "/tmp/b1"], options);
 
 }
 

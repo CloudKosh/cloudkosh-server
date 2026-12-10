@@ -18,3 +18,5 @@ for(const file of readdirSync(folder, { withFileTypes: true, recursive: true }))
         }
     }
 }
+
+process.exit(0);
