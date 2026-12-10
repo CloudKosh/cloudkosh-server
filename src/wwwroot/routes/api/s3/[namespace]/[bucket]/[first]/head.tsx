@@ -18,6 +18,7 @@ export default class extends BucketObjectPage {
         return new StatusResult(202, {
             "content-type": bucketFile.contentType,
             "content-length": bucketFile.size,
+            "last-modified": bucketFile.dateUpdated.toISOString(),
             "etag": bucketFile.etag
         });
 

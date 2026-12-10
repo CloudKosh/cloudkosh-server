@@ -19,7 +19,8 @@ export default class extends BucketObjectPage {
         return new TempFileResult(file, {
             contentType: bucketFile.contentType,
             headers: {
-                etag: bucketFile.etag
+                etag: bucketFile.etag,
+                "last-modified": bucketFile.dateUpdated.toISOString()
             }
         });
 

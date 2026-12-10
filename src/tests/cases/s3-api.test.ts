@@ -26,15 +26,18 @@ export default async function() {
         }
     } as SpawnOptionsWithoutStdio;
 
-    await assertRun("aws", ["s3", "cp", filePath, `s3://${bucket}/file.txt`], options)
+    await assertRun("aws", ["s3", "cp", filePath, `s3://${bucket}/b1/file.txt`], options)
 
     const copyPath = filePath + ".txt";
 
-    await assertRun("aws", ["s3", "cp", `s3://${bucket}/file.txt`, copyPath], options);
+    await assertRun("aws", ["s3", "cp", `s3://${bucket}/b1/file.txt`, copyPath], options);
 
     const downloadedContent = await readFile(copyPath, "utf-8");
 
     assert.equal(originalFileContent, downloadedContent);
+
+    await assertRun("aws", ["s3", "sync", `s3://${bucket}/b1/file.txt`, "/tmp/b1", "*"], options);
+
 }
 
 async function assertRun(cmd: string, args: string[], options?: SpawnOptionsWithoutStdio) {
