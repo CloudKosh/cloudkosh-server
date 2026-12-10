@@ -75,6 +75,10 @@ export default abstract class BucketPage extends Page {
             return Content.text(buildS3ErrorXml("403", auth.errorCode), { status: 403 });
         }
 
+        if(auth.decodedStream) {
+            await this.uploadedFile.writeAll(auth.decodedStream);
+        }
+
         const sessionUser = ServiceProvider.resolve(this, SessionUser);
         Object.defineProperty(this, "sessionUser", { value: sessionUser });
         this.sessionUser.userID = userID;

@@ -42,11 +42,11 @@ const UNSIGNED_PAYLOAD_VALUES = new Set([
   'STREAMING-UNSIGNED-PAYLOAD-TRAILER',
 ]);
 
+const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
 /**
  * Decodes AWS chunked encoding (`content-encoding: aws-chunked`) into raw file bytes.
- * Strips `<hex-size>[;chunk-signature=...]
-<data>
-` framing and trailing headers.
+ * Strips `<hex-size>[;chunk-signature=...]\r\n<data>\r\n` framing and trailing headers.
  */
 export function createAwsChunkedDecoder(): Transform {
   let buffer = Buffer.alloc(0);
@@ -91,7 +91,6 @@ export function createAwsChunkedDecoder(): Transform {
             buffer = buffer.subarray(2);
             state = 'SIZE';
           } else if (state === 'TRAILER') {
-            // Discard trailing checksums/headers until final empty CRLF
             const lineEnd = buffer.indexOf('\r\n');
             if (lineEnd === -1) break;
             buffer = buffer.subarray(lineEnd + 2);
@@ -178,13 +177,20 @@ async function verifySigV4(
   basePath?: string,
   trace?: boolean
 ): Promise<boolean> {
+  const upperMethod = method.toUpperCase();
   const payloadHashHeader = headers['x-amz-content-sha256'] as string | undefined;
   let payloadHash: string;
   const hints: string[] = [];
 
   if (payloadHashHeader && UNSIGNED_PAYLOAD_VALUES.has(payloadHashHeader)) {
-    // Client signed the literal string (e.g., "UNSIGNED-PAYLOAD" or "STREAMING-UNSIGNED-PAYLOAD-TRAILER")
     payloadHash = payloadHashHeader;
+  } else if (upperMethod === 'GET' || upperMethod === 'HEAD' || upperMethod === 'DELETE') {
+    // Bodyless methods always have an empty payload in S3; avoid reading bodyStream
+    // in case a framework/proxy already ended it or attached listeners.
+    payloadHash = payloadHashHeader || EMPTY_SHA256;
+    if (payloadHashHeader && payloadHashHeader !== EMPTY_SHA256) {
+      hints.push(`Unexpected x-amz-content-sha256="${payloadHashHeader}" on ${upperMethod} request.`);
+    }
   } else {
     payloadHash = await hashStream(bodyStream);
     if (payloadHashHeader && payloadHashHeader !== payloadHash) {
@@ -231,7 +237,7 @@ async function verifySigV4(
   const signedHeadersStr = sortedSigned.join(';');
 
   const canonicalRequest = [
-    method.toUpperCase(),
+    upperMethod,
     canonicalUri,
     canonicalQueryString,
     canonicalHeaders,
