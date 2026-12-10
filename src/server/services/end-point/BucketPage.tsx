@@ -1,4 +1,4 @@
-import Inject from "@entity-access/entity-access/dist/di/di.js";
+import Inject, { ServiceProvider } from "@entity-access/entity-access/dist/di/di.js";
 import { Route } from "@entity-access/server-pages/dist/core/Route.js";
 import Page from "@entity-access/server-pages/dist/Page.js";
 import S3EndPointService from "../../extensions/s3/S3EndPointService.js";
@@ -12,6 +12,7 @@ import { Readable } from "node:stream";
 import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import Bucket from "../../model/entities/Bucket.js";
 import BucketFile from "../../model/entities/BucketFile.js";
+import { SessionUser } from "@entity-access/server-pages/dist/core/SessionUser.js";
 export default abstract class BucketPage extends Page {
 
     @Route
@@ -71,13 +72,11 @@ export default abstract class BucketPage extends Page {
             return Content.text(buildS3ErrorXml("403", auth.errorCode), { status: 403 });
         }
 
+        const sessionUser = ServiceProvider.resolve(this, SessionUser);
+        Object.defineProperty(this, "sessionUser", { value: sessionUser });
         this.sessionUser.userID = userID;
         // @ts-expect-error readonly
         this.sessionUser.isAuthorized = true;
-        // @ts-expect-error readonly
-        this.sessionUser.authorize = function() {
-            this.isAuthorized = true;
-        }
 
         this.resolvedBucket = await this.bs.getBucket(this.namespace, this.bucket);
         

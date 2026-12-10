@@ -1,6 +1,6 @@
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import { buildS3ErrorXml } from "../../../../../../../server/extensions/s3/s3xml.js";
-import BucketObjectPage from "../../../../../../../server/services/end-point/BucketPage.js";
+import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
 import Content, { TempFileResult } from "@entity-access/server-pages/dist/Content.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 
@@ -8,7 +8,7 @@ export default class extends BucketObjectPage {
 
     @Inject bfs: BucketFileService;
 
-    async invokeBucketAsync() {
+    async invokeObjectAsync() {
 
         const bucketFile = this.resolvedObject;
         if(!bucketFile) {
