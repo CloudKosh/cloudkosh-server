@@ -1,12 +1,29 @@
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import KoshDbContext from "../../../../../../../server/model/KoshDbContext.js";
-import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
+import BucketObjectPage, { IInvokeAsyncParam } from "../../../../../../../server/services/end-point/BucketObjectPage.js";
+import Content, { StatusResult } from "@entity-access/server-pages/dist/Content.js";
+import { buildS3ErrorXml } from "../../../../../../../server/extensions/s3/s3xml.js";
+import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 
 export default class extends BucketObjectPage {
 
     @Inject db?: KoshDbContext;
 
-    async invokeAsync() {
-        return this.notFound();
+    @Inject bfs?: BucketFileService;
+
+    async invokeAsync({ uploadedFile, path, bucket, bucketFile }: IInvokeAsyncParam) {
+        if(bucketFile) {
+            return Content.text(buildS3ErrorXml("421", "Key already exists"), { status: 421 });
+        }
+
+        bucketFile = await this.bfs.saveFile({
+            bucket,
+            path,
+            contentType: this.headers["content-type"] ?? "application/octet-stream",
+            files: [ uploadedFile ]
+        })
+        return new StatusResult(201, {
+            etag: bucketFile.etag
+        });
     }
 }

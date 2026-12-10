@@ -135,19 +135,22 @@ export default class BucketFileService {
             contentType = "application/octet-stream";
         }
         
-        const { bucketFileID } = await this.db.bucketFiles.statements.insert({
+        const bucketFile = await this.db.bucketFiles.statements.insert({
             bucketID,
             path,
             contentType,
-            size
+            size,
+            etag: ""
         });
 
-        await this.db.buckets.where({ bucketID}, (x, p) => x.bucketID === p.bucketID)
-            .update({ size}, (x, p) => ({ size: x.size + Sql.cast.asBigInt(p.size) }))
+        const { bucketFileID } = bucketFile;
 
         let order = 0;
 
+        const eTag = [];
+
         for(const c of contentIDs) {
+            eTag.push(c);
             await this.db.fileBlocks.statements.insert({
                 fileID: bucketFileID,
                 contentID: c,
@@ -156,7 +159,24 @@ export default class BucketFileService {
             order++;
         }
 
+        const etag = this.hashService.hash(JSON.stringify(eTag)).toString("hex");
+        await this.db.bucketFiles
+            .withKeys({ bucketFileID })
+            .update({
+                etag
+            });
+
         await tx.commit();
+
+        bucketFile.etag = etag;
+
+        await this.db.buckets.where({ bucketID}, (x, p) => x.bucketID === p.bucketID)
+            .update({ etag, size}, (x, p) => ({
+                size: x.size + Sql.cast.asBigInt(p.size)
+            }));
+
+        return bucketFile;
+
     }
 
 }

@@ -14,11 +14,10 @@ export default class extends BucketObjectPage {
             return Content.text(buildS3ErrorXml("404", "NoSuckKey"), { status: 404 });
         }
 
-        await this.db.bucketFiles.withKeys({
-            bucketFileID: bucketFile.bucketFileID
-        }).delete();
-
-        return new StatusResult(204, {
+        return new StatusResult(202, {
+            "content-type": bucketFile.contentType,
+            "content-length": bucketFile.size,
+            "etag": bucketFile.etag
         });
 
     }

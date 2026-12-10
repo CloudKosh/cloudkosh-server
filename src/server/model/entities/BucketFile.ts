@@ -42,6 +42,8 @@ export default class BucketFile {
     @Column({ dataType: "BigInt", default: () => 0})
     size: number;
 
+    @Column({ dataType: "Char", nullable: true })
+    etag: string;
     
     @Column({ dataType: "DateTime", default: () => Sql.date.now()})
     dateCreated: DateTime;
