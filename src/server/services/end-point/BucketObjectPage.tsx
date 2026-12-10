@@ -62,9 +62,15 @@ export default abstract class BucketPage extends Page {
             bodyStream = uploadedFile.openReadStream();
         }
 
+        let userID = void 0;
+
         const auth = await verifyS3Signature({
             bodyStream,
-            getSecretAccessKey: (a) => this.s3Service.getSecretKey(a),
+            getSecretAccessKey: async (a) => {
+                const at = await this.s3Service.getSecretKey(a);
+                userID = at.userID;
+                return at.secretAccessKey;
+            },
             headers: this.request.headers,
             method: this.request.method,
             url: this.request.url,
@@ -74,6 +80,9 @@ export default abstract class BucketPage extends Page {
         if(!auth.valid) {
             return Content.text(buildS3ErrorXml("403", "Signature mismatch"), { status: 403 });
         }
+
+        this.sessionUser.userID = userID;
+        await this.sessionUser.authorize();
 
         const bs = await this.bs.getBucket(this.namespace, this.bucket);
 

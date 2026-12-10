@@ -23,7 +23,10 @@ export default class S3EndPointService
         if(!ats.length) {
             throw new EntityAccessError(`No access key found or disabled`);
         }
-        return this.es.general.decrypt(ats[0].encryptedSecret);
+
+        const at = ats[0];
+        const secretAccessKey = this.es.general.decrypt(at.encryptedSecret);
+        return { secretAccessKey, userID: at.userID};
     }
 
 }
