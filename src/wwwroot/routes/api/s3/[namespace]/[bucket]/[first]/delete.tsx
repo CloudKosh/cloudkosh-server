@@ -1,12 +1,24 @@
 import Inject from "@entity-access/entity-access/dist/di/di.js";
-import KoshDbContext from "../../../../../../../server/model/KoshDbContext.js";
-import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
+import { buildS3ErrorXml } from "../../../../../../../server/extensions/s3/s3xml.js";
+import BucketObjectPage, { IInvokeAsyncParam } from "../../../../../../../server/services/end-point/BucketObjectPage.js";
+import Content, { StatusResult } from "@entity-access/server-pages/dist/Content.js";
+import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 
 export default class extends BucketObjectPage {
 
-    @Inject db?: KoshDbContext;
+    @Inject bfs: BucketFileService;
 
-    async run() {
-        return this.notFound();
+    async invokeAsync({ bucketFile}: IInvokeAsyncParam) {
+
+        if(!bucketFile) {
+            return Content.text(buildS3ErrorXml("404", "NoSuckKey"), { status: 404 });
+        }
+
+        return new StatusResult(202, {
+            "content-type": bucketFile.contentType,
+            "content-length": bucketFile.size,
+        });
+
     }
+
 }

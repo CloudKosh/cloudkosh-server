@@ -4,8 +4,6 @@ import KoshDbContext from "../../model/KoshDbContext.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import EncryptionService from "../../services/encryption/EncryptionService.js";
-import Page from "@entity-access/server-pages/dist/Page.js";
-import { verifyS3Signature } from "./S3Utils.js";
 
 @RegisterSingleton
 export default class S3EndPointService
@@ -26,25 +24,6 @@ export default class S3EndPointService
             throw new EntityAccessError(`No access key found or disabled`);
         }
         return this.es.general.decrypt(ats[0].encryptedSecret);
-    }
-
-    async verifyPage(page: Page, basePath: string) {
-
-        const req = page.request;
-
-        const auth = await verifyS3Signature({
-            method: req.method || 'GET',
-            url: req.url || '/',
-            headers: req.headers,
-            bodyStream: verifyStream,
-            basePath,
-            getSecretAccessKey: (accessKeyId) => this.getSecretKey(accessKeyId),
-        });
-
-        if (!auth.valid) {
-            return sendXmlError(res, 403, auth.errorCode, 'Signature verification failed');
-        }
-
     }
 
 }

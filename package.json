@@ -32,7 +32,7 @@
     "console-log-colors": "^0.5.0",
     "cookie": "^1.0.2",
     "decimal.js": "^10.6.0",
-    "fast-xml-parser": "^5.2.3",
+    "fast-xml-parser": "^5.12.1",
     "isbot": "^5.1.33",
     "nodemailer": "^10.6.1",
     "pg": "^8.16.3",

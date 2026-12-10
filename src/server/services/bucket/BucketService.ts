@@ -4,6 +4,7 @@ import { SessionUser } from "@entity-access/server-pages/dist/core/SessionUser.j
 import CacheService from "../cache/CacheService.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import Namespace from "../../model/entities/Namespace.js";
+import Bucket from "../../model/entities/Bucket.js";
 
 @RegisterScoped
 export default class BucketService {
@@ -14,7 +15,7 @@ export default class BucketService {
 
     @Inject cacheService: CacheService;
 
-    async getBucket(namespace: string, bucket: string, mode: "read" | "modify" = "read") {
+    async getBucket(namespace: string, bucket: string, mode: "read" | "modify" = "read"): Promise<Bucket> {
 
         const nsKey = `${mode}-${this.sessionUser.userID}-${namespace}`
         const ns: Namespace = await this.cacheService.appCache.getOrCreateAsync(nsKey, async () => this.db.namespaces

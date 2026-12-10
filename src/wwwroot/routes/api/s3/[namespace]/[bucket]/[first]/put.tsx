@@ -6,7 +6,7 @@ export default class extends BucketObjectPage {
 
     @Inject db?: KoshDbContext;
 
-    async run() {
+    async invokeAsync() {
         return this.notFound();
     }
 }
