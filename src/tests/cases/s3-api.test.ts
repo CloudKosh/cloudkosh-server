@@ -19,7 +19,10 @@ export default async function() {
 
     const options = {
         env: {
-            
+            AWS_ACCESS_KEY_ID: context.config.accessKey.toString(),
+            AWS_SECRET_ACCESS_KEY: context.config.secretAccessKey,
+            AWS_DEFAULT_REGION: "us-east-1",
+            AWS_ENDPOINT_URL_S3: `http://localhost:8080/api/s3/${context.config.namespace.name}`
         }
     } as SpawnOptionsWithoutStdio;
 
