@@ -1,0 +1,40 @@
+import { fileURLToPath } from "node:url";
+import TestContext from "../core/TestContext.js";
+import assert from "node:assert";
+import { readFile } from "node:fs/promises";
+import { spawnPromise } from "../../common/spawnPromise.js";
+import { SpawnOptionsWithoutStdio } from "node:child_process";
+
+export default async function() {
+
+    using context = await TestContext.create();
+
+    const bucket = context.config.bucket.name;
+
+    const filePath = fileURLToPath(import.meta.url);
+
+    const originalFileContent = await readFile(filePath, "utf-8");
+
+    await assertRun("apk", [ "add", "aws-cli"]);
+
+    const options = {
+        env: {
+            
+        }
+    } as SpawnOptionsWithoutStdio;
+
+    await assertRun("aws", ["s3", "cp", filePath, `s3://${bucket}/file.txt`], options)
+
+    const copyPath = filePath + ".txt";
+
+    await assertRun("aws", ["s3", "cp", `s3://${bucket}/file.txt`, copyPath], options);
+
+    const downloadedContent = await readFile(copyPath, "utf-8");
+
+    assert.equal(originalFileContent, downloadedContent);
+}
+
+async function assertRun(cmd: string, args: string[], options?: SpawnOptionsWithoutStdio) {
+    const { status, all } = await spawnPromise(cmd, args, options);
+    assert(status, all );
+}

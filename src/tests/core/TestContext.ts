@@ -46,7 +46,18 @@ async function init() {
 
     await db.namespaces.withKeys({ id: ns.id}).update({ isReady: true });
 
-    return { namespace: ns, user, accessKey, secretAccessKey };
+    const bucket = await db.buckets.statements.insert({
+        namespaceID: ns.id,
+        name: `b${Date.now()}`
+    });
+
+    return {
+        namespace: ns,
+        user,
+        accessKey,
+        secretAccessKey,
+        bucket
+    };
 }
 
 const initPromise = init();
@@ -73,7 +84,7 @@ export default class TestContext implements Disposable {
         return CloudKoshClient.connect({
             host: "localhost:8080",
             namespace: this.config.namespace.name,
-            bucket: "b1",
+            bucket: this.config.bucket.name,
             accessKey: this.config.accessKey,
             secretAccessKey: this.config.secretAccessKey,
             secure: false
