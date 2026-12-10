@@ -4,7 +4,6 @@ import BucketObjectPage from "../../../../../../../server/services/end-point/Buc
 import Content, { StatusResult } from "@entity-access/server-pages/dist/Content.js";
 import { buildS3ErrorXml } from "../../../../../../../server/extensions/s3/s3xml.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
-import { randomUUID } from "node:crypto";
 
 export default class extends BucketObjectPage {
 
