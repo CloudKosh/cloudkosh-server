@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { IncomingHttpHeaders } from 'node:http';
-import { Readable } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 import { styleText } from 'node:util';
 
 export type SecretKeyFactory = (accessKeyId: string) => Promise<string | null | undefined>;
@@ -12,9 +12,11 @@ export interface VerifyS3Params {
   bodyStream: Readable;
   getSecretAccessKey: SecretKeyFactory;
   basePath?: string;
+  trace?: boolean;
 }
 
-export type VerifyS3Result = { valid: true; accessKeyId: string, errorCode?: never }
+export type VerifyS3Result =
+  | { valid: true; accessKeyId: string; decodedStream: Readable; errorCode?: never }
   | { valid: false; errorCode: 'AccessDenied' | 'InvalidAccessKeyId' | 'SignatureDoesNotMatch'; accessKeyId?: string };
 
 interface SigV4Parts {
@@ -35,39 +37,134 @@ const SIGV2_SUBRESOURCES = new Set([
   'response-cache-control', 'response-content-disposition', 'response-content-encoding',
 ]);
 
+const UNSIGNED_PAYLOAD_VALUES = new Set([
+  'UNSIGNED-PAYLOAD',
+  'STREAMING-UNSIGNED-PAYLOAD-TRAILER',
+]);
+
+/**
+ * Decodes AWS chunked encoding (`content-encoding: aws-chunked`) into raw file bytes.
+ * Strips `<hex-size>[;chunk-signature=...]
+<data>
+` framing and trailing headers.
+ */
+export function createAwsChunkedDecoder(): Transform {
+  let buffer = Buffer.alloc(0);
+  let state: 'SIZE' | 'DATA' | 'DATA_CRLF' | 'TRAILER' = 'SIZE';
+  let remainingChunkBytes = 0;
+
+  return new Transform({
+    transform(chunk: Buffer, _encoding, callback) {
+      buffer = Buffer.concat([buffer, chunk]);
+
+      try {
+        while (buffer.length > 0) {
+          if (state === 'SIZE') {
+            const lineEnd = buffer.indexOf('\r\n');
+            if (lineEnd === -1) break;
+
+            const sizeLine = buffer.subarray(0, lineEnd).toString('ascii');
+            buffer = buffer.subarray(lineEnd + 2);
+
+            const hexSize = sizeLine.split(';')[0].trim();
+            remainingChunkBytes = parseInt(hexSize, 16);
+
+            if (Number.isNaN(remainingChunkBytes)) {
+              return callback(new Error(`Invalid aws-chunked size header: "${sizeLine}"`));
+            }
+
+            state = remainingChunkBytes === 0 ? 'TRAILER' : 'DATA';
+          } else if (state === 'DATA') {
+            if (buffer.length < remainingChunkBytes) {
+              this.push(buffer);
+              remainingChunkBytes -= buffer.length;
+              buffer = Buffer.alloc(0);
+              break;
+            } else {
+              this.push(buffer.subarray(0, remainingChunkBytes));
+              buffer = buffer.subarray(remainingChunkBytes);
+              remainingChunkBytes = 0;
+              state = 'DATA_CRLF';
+            }
+          } else if (state === 'DATA_CRLF') {
+            if (buffer.length < 2) break;
+            buffer = buffer.subarray(2);
+            state = 'SIZE';
+          } else if (state === 'TRAILER') {
+            // Discard trailing checksums/headers until final empty CRLF
+            const lineEnd = buffer.indexOf('\r\n');
+            if (lineEnd === -1) break;
+            buffer = buffer.subarray(lineEnd + 2);
+          }
+        }
+        callback();
+      } catch (err) {
+        callback(err as Error);
+      }
+    },
+    flush(callback) {
+      callback();
+    },
+  });
+}
+
+function wrapDecodedStream(headers: IncomingHttpHeaders, bodyStream: Readable): Readable {
+  const contentEncoding = (headers['content-encoding'] || '').toLowerCase();
+  const payloadHeader = headers['x-amz-content-sha256'] as string | undefined;
+
+  if (
+    contentEncoding.includes('aws-chunked') ||
+    payloadHeader?.startsWith('STREAMING-')
+  ) {
+    return bodyStream.pipe(createAwsChunkedDecoder());
+  }
+  return bodyStream;
+}
+
 export async function verifyS3Signature(params: VerifyS3Params): Promise<VerifyS3Result> {
-  const { method, url, headers, bodyStream, getSecretAccessKey, basePath } = params;
+  const { method, url, headers, bodyStream, getSecretAccessKey, basePath, trace = true } = params;
   const authHeader = headers['authorization'];
 
   if (!authHeader || typeof authHeader !== 'string') {
+    if (trace) console.warn(styleText('yellow', '[S3 Trace] Missing or non-string Authorization header'));
     return { valid: false, errorCode: 'AccessDenied' };
   }
 
   if (authHeader.startsWith('AWS ')) {
     const match = authHeader.match(/^AWS\s+([^:]+):(.+)$/);
-    if (!match) return { valid: false, errorCode: 'AccessDenied' };
+    if (!match) {
+      if (trace) console.warn(styleText('yellow', `[S3 Trace] Malformed SigV2 Authorization header: ${authHeader}`));
+      return { valid: false, errorCode: 'AccessDenied' };
+    }
 
     const [, accessKeyId, incomingSignature] = match;
     const secretAccessKey = await getSecretAccessKey(accessKeyId);
-    if (!secretAccessKey) return { valid: false, errorCode: 'InvalidAccessKeyId', accessKeyId };
+    if (!secretAccessKey) {
+      if (trace) console.warn(styleText('yellow', `[S3 Trace] Secret key not found for AccessKeyId: ${accessKeyId}`));
+      return { valid: false, errorCode: 'InvalidAccessKeyId', accessKeyId };
+    }
 
-    const valid = verifySigV2(method, url, headers, secretAccessKey, incomingSignature.trim(), basePath);
+    const valid = verifySigV2(method, url, headers, secretAccessKey, incomingSignature.trim(), basePath, trace);
     return valid
-      ? { valid: true, accessKeyId }
+      ? { valid: true, accessKeyId, decodedStream: wrapDecodedStream(headers, bodyStream) }
       : { valid: false, errorCode: 'SignatureDoesNotMatch', accessKeyId };
   }
 
   const parsedAuth = parseSigV4Header(authHeader);
-  if (!parsedAuth) return { valid: false, errorCode: 'AccessDenied' };
+  if (!parsedAuth) {
+    if (trace) console.warn(styleText('yellow', `[S3 Trace] Malformed SigV4 Authorization header: ${authHeader}`));
+    return { valid: false, errorCode: 'AccessDenied' };
+  }
 
   const secretAccessKey = await getSecretAccessKey(parsedAuth.accessKeyId);
   if (!secretAccessKey) {
+    if (trace) console.warn(styleText('yellow', `[S3 Trace] Secret key not found for AccessKeyId: ${parsedAuth.accessKeyId}`));
     return { valid: false, errorCode: 'InvalidAccessKeyId', accessKeyId: parsedAuth.accessKeyId };
   }
 
-  const valid = await verifySigV4(method, url, headers, bodyStream, parsedAuth, secretAccessKey);
+  const valid = await verifySigV4(method, url, headers, bodyStream, parsedAuth, secretAccessKey, basePath, trace);
   return valid
-    ? { valid: true, accessKeyId: parsedAuth.accessKeyId }
+    ? { valid: true, accessKeyId: parsedAuth.accessKeyId, decodedStream: wrapDecodedStream(headers, bodyStream) }
     : { valid: false, errorCode: 'SignatureDoesNotMatch', accessKeyId: parsedAuth.accessKeyId };
 }
 
@@ -77,16 +174,24 @@ async function verifySigV4(
   headers: IncomingHttpHeaders,
   bodyStream: Readable,
   parsedAuth: SigV4Parts,
-  secretAccessKey: string
+  secretAccessKey: string,
+  basePath?: string,
+  trace?: boolean
 ): Promise<boolean> {
   const payloadHashHeader = headers['x-amz-content-sha256'] as string | undefined;
   let payloadHash: string;
+  const hints: string[] = [];
 
-  if (payloadHashHeader === 'UNSIGNED-PAYLOAD') {
-    payloadHash = 'UNSIGNED-PAYLOAD';
+  if (payloadHashHeader && UNSIGNED_PAYLOAD_VALUES.has(payloadHashHeader)) {
+    // Client signed the literal string (e.g., "UNSIGNED-PAYLOAD" or "STREAMING-UNSIGNED-PAYLOAD-TRAILER")
+    payloadHash = payloadHashHeader;
   } else {
     payloadHash = await hashStream(bodyStream);
-    if (payloadHashHeader && payloadHashHeader !== payloadHash) return false;
+    if (payloadHashHeader && payloadHashHeader !== payloadHash) {
+      hints.push(`Payload SHA256 mismatch! Header x-amz-content-sha256="${payloadHashHeader}" vs computed stream hash="${payloadHash}".`);
+      if (trace) logSigV4Trace({ method, url, headers, parsedAuth, canonicalRequest: '(aborted at payload hash)', stringToSign: '(aborted)', hints });
+      return false;
+    }
   }
 
   const parsedUrl = new URL(url, `http://${headers.host || 'localhost'}`);
@@ -94,6 +199,10 @@ async function verifySigV4(
     .split('/')
     .map((s) => encodeURIComponent(decodeURIComponent(s)).replace(/[!'()*]/g, hexEncode))
     .join('/');
+
+  if (basePath && !parsedUrl.pathname.startsWith(basePath)) {
+    hints.push(`Incoming URL "${parsedUrl.pathname}" does not start with basePath "${basePath}".`);
+  }
 
   const queryEntries: [string, string][] = [];
   parsedUrl.searchParams.forEach((v, k) => queryEntries.push([awsUriEncode(k), awsUriEncode(v)]));
@@ -108,6 +217,16 @@ async function verifySigV4(
   }
 
   const sortedSigned = [...parsedAuth.signedHeaders].sort();
+  for (const h of sortedSigned) {
+    if (!(h in normalizedHeaders)) {
+      hints.push(`Signed header "${h}" listed in SignedHeaders was missing from incoming HTTP headers.`);
+    }
+  }
+
+  if (headers['x-forwarded-host'] && normalizedHeaders['host'] !== headers['x-forwarded-host']) {
+    hints.push(`Reverse proxy detected: host="${normalizedHeaders['host']}" vs x-forwarded-host="${headers['x-forwarded-host']}".`);
+  }
+
   const canonicalHeaders = sortedSigned.map((h) => `${h}:${normalizedHeaders[h] ?? ''}\n`).join('');
   const signedHeadersStr = sortedSigned.join(';');
 
@@ -121,7 +240,10 @@ async function verifySigV4(
   ].join('\n');
 
   const amzDate = (headers['x-amz-date'] || headers['date']) as string;
-  if (!amzDate) return false;
+  if (!amzDate) {
+    if (trace) console.warn(styleText('yellow', '[S3 Trace] Missing both x-amz-date and date headers'));
+    return false;
+  }
 
   const stringToSign = [
     'AWS4-HMAC-SHA256',
@@ -135,7 +257,40 @@ async function verifySigV4(
   const kService = hmacSha256(kRegion, parsedAuth.service);
   const signingKey = hmacSha256(kService, 'aws4_request');
 
-  return timingSafeCompare(hmacSha256Hex(signingKey, stringToSign), parsedAuth.signature);
+  const expectedSignature = hmacSha256Hex(signingKey, stringToSign);
+  const matched = timingSafeCompare(expectedSignature, parsedAuth.signature, trace);
+
+  if (!matched && trace) {
+    if (hints.length === 0) {
+      hints.push('Canonical structure looks valid. Verify that secretAccessKey matches the client secret.');
+    }
+    logSigV4Trace({ method, url, headers, parsedAuth, canonicalRequest, stringToSign, hints });
+  }
+
+  return matched;
+}
+
+function logSigV4Trace(info: {
+  method: string;
+  url: string;
+  headers: IncomingHttpHeaders;
+  parsedAuth: SigV4Parts;
+  canonicalRequest: string;
+  stringToSign: string;
+  hints: string[];
+}) {
+  console.log(styleText('cyan', '\n================ [S3 SigV4 Verification Trace] ================'));
+  console.log(styleText('bold', 'Request:'), `${info.method} ${info.url}`);
+  console.log(styleText('bold', 'Credential Scope:'), info.parsedAuth.credentialScope);
+  console.log(styleText('bold', 'Signed Headers:'), info.parsedAuth.signedHeaders.join(';'));
+  console.log(styleText('bold', 'Incoming Headers:'), JSON.stringify(info.headers, null, 2));
+  console.log(styleText('bold', '\n--- Canonical Request ---\n') + info.canonicalRequest);
+  console.log(styleText('bold', '\n--- String to Sign ---\n') + info.stringToSign);
+  if (info.hints.length > 0) {
+    console.log(styleText('yellow', '\n--- Diagnostic Hints ---'));
+    info.hints.forEach((hint, i) => console.log(styleText('yellow', `${i + 1}. ${hint}`)));
+  }
+  console.log(styleText('cyan', '==============================================================\n'));
 }
 
 function parseSigV4Header(header: string): SigV4Parts | null {
@@ -164,7 +319,8 @@ function verifySigV2(
   headers: IncomingHttpHeaders,
   secretAccessKey: string,
   incomingSignature: string,
-  basePath?: string
+  basePath?: string,
+  trace?: boolean
 ): boolean {
   const contentMd5 = (headers['content-md5'] as string) || '';
   const contentType = (headers['content-type'] as string) || '';
@@ -201,15 +357,23 @@ function verifySigV2(
   const stringToSign = [method.toUpperCase(), contentMd5, contentType, date, canonicalAmzHeaders + canonicalResource].join('\n');
   const expectedSignature = crypto.createHmac('sha1', secretAccessKey).update(stringToSign, 'utf8').digest('base64');
 
-  return timingSafeCompare(expectedSignature, incomingSignature);
+  const matched = timingSafeCompare(expectedSignature, incomingSignature, trace);
+  if (!matched && trace) {
+    console.log(styleText('cyan', '\n================ [S3 SigV2 Verification Trace] ================'));
+    console.log(styleText('bold', 'Canonical Resource:'), canonicalResource);
+    console.log(styleText('bold', '--- String to Sign ---\n') + JSON.stringify(stringToSign));
+    console.log(styleText('cyan', '==============================================================\n'));
+  }
+
+  return matched;
 }
 
-function timingSafeCompare(a: string, b: string): boolean {
+function timingSafeCompare(a: string, b: string, trace?: boolean): boolean {
   const bufA = Buffer.from(a, 'utf8');
   const bufB = Buffer.from(b, 'utf8');
   const r = bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
-  if(!r) {
-    console.error(styleText("red", `Signature does not match "${a}" !== "${b}"`))
+  if (!r && trace) {
+    console.error(styleText('red', `[S3 Trace] Signature mismatch: expected "${a}" !== received "${b}"`));
   }
   return r;
 }
