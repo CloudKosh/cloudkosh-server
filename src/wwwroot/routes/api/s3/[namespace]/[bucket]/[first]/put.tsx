@@ -31,13 +31,8 @@ export default class extends BucketObjectPage {
             files: [ uploadedFile ]
         })
 
-        const copiedHeaders = {};
-
-
-        return new StatusResult(201, {
+        return new StatusResult(200, {
             etag: bucketFile.etag,
-            "content-length": "0",
-            "x-amz-request-id": randomUUID()
         });
     }
 }

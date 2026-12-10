@@ -13,6 +13,7 @@ import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import Bucket from "../../model/entities/Bucket.js";
 import BucketFile from "../../model/entities/BucketFile.js";
 import { SessionUser } from "@entity-access/server-pages/dist/core/SessionUser.js";
+import { randomUUID } from "node:crypto";
 export default abstract class BucketPage extends Page {
 
     @Route
@@ -38,6 +39,8 @@ export default abstract class BucketPage extends Page {
     protected objectPath: string;
 
     async run() {
+
+        this.response.setHeader("x-amz-request-id", randomUUID());
 
         let bodyStream: Readable = void 0;
         let uploadedFile: LocalFile;
