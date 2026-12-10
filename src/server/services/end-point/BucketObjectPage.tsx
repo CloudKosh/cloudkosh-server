@@ -3,6 +3,13 @@ import BucketPage from "./BucketPage.js";
 
 export default abstract class BucketObjectPage extends BucketPage {
 
+    get key() {
+        if(this.childPath.length) {
+            return this.first + "/" + this.childPath.join("/");
+        }
+        return this.first;
+    }
+
     async invokeBucketAsync() {
         const path = this.key;
         this.objectPath = path;

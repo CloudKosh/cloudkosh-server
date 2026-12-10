@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { IncomingHttpHeaders } from 'node:http';
 import { Readable } from 'node:stream';
+import { styleText } from 'node:util';
 
 export type SecretKeyFactory = (accessKeyId: string) => Promise<string | null | undefined>;
 
@@ -13,9 +14,7 @@ export interface VerifyS3Params {
   basePath?: string;
 }
 
-export type VerifyS3Result =
-  | { valid: true; accessKeyId: string }
-
+export type VerifyS3Result = { valid: true; accessKeyId: string, errorCode?: never }
   | { valid: false; errorCode: 'AccessDenied' | 'InvalidAccessKeyId' | 'SignatureDoesNotMatch'; accessKeyId?: string };
 
 interface SigV4Parts {
@@ -208,7 +207,11 @@ function verifySigV2(
 function timingSafeCompare(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');
   const bufB = Buffer.from(b, 'utf8');
-  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+  const r = bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+  if(!r) {
+    console.error(styleText("red", `Signature does not match "${a}" !== "${b}"`))
+  }
+  return r;
 }
 
 function hashStream(stream: Readable): Promise<string> {

@@ -39,5 +39,5 @@ export default async function() {
 
 async function assertRun(cmd: string, args: string[], options?: SpawnOptionsWithoutStdio) {
     const { status, all } = await spawnPromise(cmd, args, options);
-    assert(status, all );
+    assert(!status, all );
 }

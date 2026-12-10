@@ -36,13 +36,6 @@ export default abstract class BucketPage extends Page {
     protected uploadedFile: LocalFile;
     protected objectPath: string;
 
-    get key() {
-        if(this.childPath.length) {
-            return this.first + "/" + this.childPath.join("/");
-        }
-        return this.first;
-    }
-
     async run() {
 
         let bodyStream: Readable = void 0;
@@ -52,7 +45,7 @@ export default abstract class BucketPage extends Page {
             uploadedFile = this.diskCache.createTempFile("tmp.dat");
             this.uploadedFile = uploadedFile;
 
-            await uploadedFile.writeAll(this.request.body);
+            await uploadedFile.writeAll(this.request);
 
             this.registerDisposable(uploadedFile);
 
@@ -75,7 +68,7 @@ export default abstract class BucketPage extends Page {
         });
 
         if(!auth.valid) {
-            return Content.text(buildS3ErrorXml("403", "Signature mismatch"), { status: 403 });
+            return Content.text(buildS3ErrorXml("403", auth.errorCode), { status: 403 });
         }
 
         this.sessionUser.userID = userID;
