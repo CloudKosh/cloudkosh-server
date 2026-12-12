@@ -76,6 +76,9 @@ export default abstract class BucketPage extends Page {
         }
 
         if(auth.decodedStream) {
+            console.log(JSON.stringify({
+                warning: "incoming-stream-re-written"
+            }))
             await this.uploadedFile.writeAll(auth.decodedStream);
         }
 
