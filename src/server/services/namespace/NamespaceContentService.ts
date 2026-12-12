@@ -94,7 +94,6 @@ export default class NamespaceContentService {
                 namespaceID,
                 keyPath,
                 /** We should write hash only after successful storage save operation */
-                sha256: Buffer.alloc(0),
                 size: file.contentSize
             });
 

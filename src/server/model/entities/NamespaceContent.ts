@@ -25,6 +25,13 @@ import Index from "@entity-access/entity-access/dist/decorators/Index.js";
     ],
     filter: (x) => x.stale === true
 })
+@Index({
+    name: "IX_NamespaceContent_Hash",
+    columns: [
+        { name: (x) => x.sha256, descending: false }
+    ],
+    filter: (x) => x.sha256 !== null
+})
 // @Index({
 //     name: "IX_NamespaceContent_Sync",
 //     columns: [
@@ -48,7 +55,7 @@ export default class NamespaceContent {
     })
     namespaceID: number;
 
-    @Column({ dataType: "ByteArray"})
+    @Column({ dataType: "ByteArray", nullable: true})
     sha256: Buffer;
 
     @Column({ dataType: "BigInt" })
