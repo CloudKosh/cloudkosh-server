@@ -4,6 +4,7 @@ import { StatusResult } from "@entity-access/server-pages/dist/Content.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
 export default class extends BucketObjectPage {
 
@@ -16,6 +17,12 @@ export default class extends BucketObjectPage {
     uploadId;
 
     async invokeObjectAsync() {
+
+        if(this.uploadedFile.contentSize <= 0) {
+            console.log(this.request.URL.toString());
+            console.log( Object.entries({ ... this.headers }).map(([x,y]) => `${x}: ${y}`).join("\n"));
+            throw new EntityAccessError("Request body was not supplied for upload");
+        }
 
         const {
             resolvedBucket: bucket,

@@ -75,10 +75,13 @@ export default abstract class BucketPage extends Page {
             return this.s3ErrorContent(403, auth.errorCode);
         }
 
-        if(auth.decodedStream) {
-            console.log(JSON.stringify({
-                warning: "incoming-stream-re-written"
-            }))
+        if(auth.decodedStream  && auth.decodedStream !== bodyStream) {
+            // console.log(JSON.stringify({
+            //     warning: "incoming-stream-re-written"
+            // }))
+            this.uploadedFile = this.diskCache.createTempFile("tmp.dat");
+            this.registerDisposable(this.uploadedFile);
+
             await this.uploadedFile.writeAll(auth.decodedStream);
         }
 

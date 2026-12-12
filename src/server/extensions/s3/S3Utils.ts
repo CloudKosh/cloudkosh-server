@@ -55,7 +55,7 @@ export function createAwsChunkedDecoder(): Transform {
 
   return new Transform({
     transform(chunk: Buffer, _encoding, callback) {
-      buffer = Buffer.concat([buffer, chunk]);
+      buffer = (buffer.length === 0 ? chunk : Buffer.concat([buffer, chunk])) as any;
 
       try {
         while (buffer.length > 0) {
@@ -100,9 +100,6 @@ export function createAwsChunkedDecoder(): Transform {
       } catch (err) {
         callback(err as Error);
       }
-    },
-    flush(callback) {
-      callback();
     },
   });
 }

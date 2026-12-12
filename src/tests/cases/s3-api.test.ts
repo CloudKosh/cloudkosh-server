@@ -15,8 +15,6 @@ export default async function() {
 
     const filePath = fileURLToPath(import.meta.url);
 
-    await assertRun("apk", [ "add", "aws-cli"]);
-
     const options = {
         env: {
             AWS_ACCESS_KEY_ID: context.config.accessKey.toString(),

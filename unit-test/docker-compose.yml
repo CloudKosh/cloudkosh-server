@@ -21,7 +21,7 @@ services:
     image: cloudkosh-unit-test-server
     build:
       context: ../
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.Tests
     environment:
       - PORT=8080
       - CLOUD_KOSH_DB_SSL=false
