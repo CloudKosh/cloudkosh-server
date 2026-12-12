@@ -100,19 +100,19 @@ export default class StorageService {
                     throw new EntityAccessError("no content stored");
                 }
 
-                await this.downloadTo(sc, lf);
+                await this.downloadTo(sc, keyPath, lf);
             });
 
         return await this.diskCache.link(cached, "file.dat", "application/octet-stream");
     }
 
-    async downloadTo( sc: StorageContent, lf: LocalFile ) {
+    async downloadTo( sc: StorageContent, keyPath: string, lf: LocalFile ) {
 
-        const { storage, content } = sc;
+        const { storage } = sc;
 
         const client = this.sc.create(storage);
 
-        await client.download(content.keyPath, lf);
+        await client.download(keyPath, lf);
 
     }
 

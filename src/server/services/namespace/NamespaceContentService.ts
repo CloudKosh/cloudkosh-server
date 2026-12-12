@@ -49,7 +49,7 @@ export default class NamespaceContentService {
                 .include((x) => [x.storage, x.content])
                 .first();
 
-            await this.storageService.downloadTo(storageContent, lf);
+            await this.storageService.downloadTo(storageContent, storageContent.content.keyPath, lf);
 
         });
 

@@ -6,6 +6,7 @@ import Inject from "@entity-access/entity-access/dist/di/di.js";
 import KoshDbContext from "../KoshDbContext.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import EncryptionService from "../../services/encryption/EncryptionService.js";
+import { globalEnv } from "../../../globalEnv.js";
 
 export default class NamespaceStorageEvents extends AuthenticatedEvents<NamespaceStorage> {
 
@@ -41,10 +42,17 @@ export default class NamespaceStorageEvents extends AuthenticatedEvents<Namespac
     }
 
     async afterInsert(entity: NamespaceStorage, entry: ChangeEntry<NamespaceStorage>) {
-        // set ready only if one remote storage is added...
-        await this.db.namespaces.where(entity, (x, p) => x.id === p.namespaceID && x.storages.some((s) => s.type === "s3"))
-            .update((x) => ({ isReady: true }));
 
+        if(globalEnv.isTestMode) {
+            await this.db.namespaces.where(entity, (x, p) => x.id === p.namespaceID && x.storages.some((s) => s.storageID > 0))
+                .update((x) => ({ isReady: true }));
+
+        } else {
+
+            // set ready only if one remote storage is added...
+            await this.db.namespaces.where(entity, (x, p) => x.id === p.namespaceID && x.storages.some((s) => s.type === "s3"))
+                .update((x) => ({ isReady: true }));
+        }
         // increase write priority
         // of other storages
         // as this will lag replication

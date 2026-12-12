@@ -44,6 +44,7 @@ async function init() {
 
     await db.saveChanges();
 
+    // enabled only in testing...
     await db.namespaces.withKeys({ id: ns.id}).update({ isReady: true });
 
     const bucket = await db.buckets.statements.insert({
