@@ -111,6 +111,11 @@ export default class BucketFileService {
                 for(const { contentID, file } of blocks) {
                     contentIDs.push(contentID);
                     size += file.size;
+                    console.log(JSON.stringify({
+                        action: "saving",
+                        key,
+                        contentID
+                    }))
                 }
             }
         } else if (urls) {
