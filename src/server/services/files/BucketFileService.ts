@@ -97,7 +97,6 @@ export default class BucketFileService {
         let size = 0;
 
         if(keys) {
-            contentIDs = [];
             for(const key of keys) {
                 const blocks = await this.db.fileBlocks
                     .where({ bucketID, key },
