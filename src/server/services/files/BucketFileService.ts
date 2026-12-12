@@ -11,6 +11,7 @@ import path from "path";
 import { link, unlink } from "fs/promises";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import { existsSync } from "fs";
+import FileOrganizerService from "./FileOrganizerService.js";
 
 @RegisterScoped
 export default class BucketFileService {
@@ -26,6 +27,9 @@ export default class BucketFileService {
 
     @Inject
     diskCache: DiskCacheService;
+
+    @Inject
+    reOrganizer: FileOrganizerService;
 
     async getBucketFile({ bucketID }: Bucket, path: string, mode: "read" | "modify" = "read") {
         return await this.db.bucketFiles
@@ -80,67 +84,25 @@ export default class BucketFileService {
         bucket: { bucketID, namespaceID },
         path,
         contentType,
-        files,
-        keys,
-        urls
+        files
     }: {
         bucket: Bucket,
-        keys?: string[],
-        urls?: string[],
         files?: LocalFile[],
         path: string,
         contentType?: string
     }) {
 
-        let contentIDs: number[];
+        files = await this.reOrganizer.reorganize(files);
 
-        let size = 0;
-
-        if(keys) {
-            contentIDs = [];
-            for(const key of keys) {
-                const blocks = await this.db.fileBlocks
-                    .where({ bucketID, key },
-                        (x, p) =>
-                            x.file.bucketID === p.bucketID
-                            && x.file.path === p.key
-                    )
-                    .orderBy((x) => x.order)
-                    .include((x) => x.file)
-                    .toArray();
-                for(const { contentID, file } of blocks) {
-                    contentIDs.push(contentID);
-                    size += file.size;
-                    console.log(JSON.stringify({
-                        action: "saving",
-                        key,
-                        contentID
-                    }))
-                }
-            }
-        } else if (urls) {
-            // download from all urls..
-            contentIDs = await Promise.all(urls.map(
-                async (x) =>
-                    this.contentService.save(namespaceID,
-                        await this.diskCache.download(x)
-                    )
-                )
-            );
-        }
-        else {
-            contentIDs = await Promise.all(files.map(
-                (x) =>
-                    this.contentService.save(namespaceID, x)
-                )
-            );
-        }
+        const contentIDs = await Promise.all(files.map(
+            (x) =>
+                this.contentService.save(namespaceID, x)
+            )
+        );
 
         await using tx = await this.db.connection.createTransaction();
 
-        if(files) {
-            size = files.reduce((p, x) => x.contentSize + p,0);
-        }
+        const size = files.reduce((p, x) => x.contentSize + p,0);
 
         if(!contentType) {
             contentType = "application/octet-stream";

@@ -14,6 +14,9 @@ export default class S3StorageClient extends StorageClient {
     }
 
     async write(Key: string, file: LocalFile) {
+
+        // we should use bulk upload for larger files...
+
         await this.client.send(new PutObjectCommand({
             Bucket: this.bucket,
             Key,

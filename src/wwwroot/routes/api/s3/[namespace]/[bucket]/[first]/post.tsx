@@ -6,6 +6,8 @@ import { buffer } from "node:stream/consumers";
 import { s3xmlParse } from "../../../../../../../server/extensions/s3/s3xml.js";
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
+import DiskCacheService from "../../../../../../../server/services/cache/DiskCacheService.js";
+import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 
 export default class extends BucketObjectPage {
 
@@ -17,6 +19,8 @@ export default class extends BucketObjectPage {
 
     @Inject bfs: BucketFileService;
 
+    @Inject diskCache: DiskCacheService;
+
     async invokeObjectAsync() {
 
         if(this.uploadId) {
@@ -26,20 +30,21 @@ export default class extends BucketObjectPage {
 
 
             const xml = s3xmlParse(text);
-            const keys = [];
-            for(const { PartNumber } of xml.CompleteMultipartUpload.Part) {
-                keys.push(`${this.uploadId}#${PartNumber}`);
-            }
 
-            console.log(JSON.stringify({
-                path: this.key,
-                keys                
-            }));
+            let files = [] as LocalFile[];
+
+            for(const { PartNumber } of xml.CompleteMultipartUpload.Part) {
+                const bf = await this.db.bucketFiles.withKeys({
+                    bucketID: this.resolvedBucket.bucketID,
+                    path: this.uploadId + "#" + PartNumber
+                }).select();
+                files.push(await this.bfs.downloadFile(bf));
+            }
 
             const bf = await this.bfs.saveFile({
                 bucket: this.resolvedBucket,
                 path: this.key,
-                keys
+                files
             });
 
             return this.s3Result("CompleteMultipartUploadResult", {
