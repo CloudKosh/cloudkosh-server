@@ -8,6 +8,7 @@ import Inject from "@entity-access/entity-access/dist/di/di.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 import DiskCacheService from "../../../../../../../server/services/cache/DiskCacheService.js";
 import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
+import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 
 export default class extends BucketObjectPage {
 
@@ -28,16 +29,20 @@ export default class extends BucketObjectPage {
             const data = await buffer(this.request);
             const text = data.toString("utf-8");
 
+            const bucketID = this.resolvedBucket.bucketID;
 
             const xml = s3xmlParse(text);
 
             let files = [] as LocalFile[];
+            const toDelete = [this.uploadId];
 
             for(const { PartNumber } of xml.CompleteMultipartUpload.Part) {
+                const path = this.uploadId + "#" + PartNumber;
                 const bf = await this.db.bucketFiles.withKeys({
-                    bucketID: this.resolvedBucket.bucketID,
-                    path: this.uploadId + "#" + PartNumber
+                    bucketID,
+                    path
                 }).select();
+                toDelete.push(path);
                 files.push(await this.bfs.downloadFile(bf));
             }
 
@@ -46,6 +51,15 @@ export default class extends BucketObjectPage {
                 path: this.key,
                 files
             });
+
+            await this.db.bucketFiles
+                .where({ bucketID, toDelete }, (x, p) =>
+                    x.bucketID === p.bucketID
+                    && Sql.in(x.path, p.toDelete)
+                )
+                .update(() => ({
+                    deleteAfter: Sql.date.now()
+                }))
 
             return this.s3Result("CompleteMultipartUploadResult", {
                 Bucket: this.bucket,

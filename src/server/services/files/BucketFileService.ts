@@ -79,6 +79,9 @@ export default class BucketFileService {
         return await this.diskCache.link(lf, path.basename(localPath), file.contentType);
     }
 
+    async deleteFile(keys: string[]) {
+        
+    }
 
     async saveFile({
         bucket: { bucketID, namespaceID },

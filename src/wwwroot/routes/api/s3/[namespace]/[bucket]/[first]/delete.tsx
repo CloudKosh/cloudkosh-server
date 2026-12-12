@@ -20,10 +20,12 @@ export default class extends BucketObjectPage {
 
             const search = `${this.uploadId}%`;
             await this.db.bucketFiles.asQuery()
-                .delete({ search, bucketID: this.resolvedBucket.bucketID }, (x, p) =>
+                .where({ search, bucketID: this.resolvedBucket.bucketID }, (x, p) =>
                     x.bucketID === p.bucketID
                     && Sql.text.like(x.path, p.search)
-                );
+                ).update(() => ({
+                    deleteAfter: Sql.date.now()
+                }));
 
             return new StatusResult(200, {});
         }
@@ -34,9 +36,13 @@ export default class extends BucketObjectPage {
             return Content.text(buildS3ErrorXml("404", "NoSuckKey"), { status: 404 });
         }
 
-        await this.db.bucketFiles.withKeys({
-            bucketFileID: bucketFile.bucketFileID
-        }).delete();
+        await this.db.bucketFiles.asQuery()
+            .where({ key: this.key, bucketID: this.resolvedBucket.bucketID }, (x, p) =>
+                x.bucketID === p.bucketID
+                && x.path === p.key
+            ).update(() => ({
+                deleteAfter: Sql.date.now()
+            }));
 
         return new StatusResult(204, {
         });
