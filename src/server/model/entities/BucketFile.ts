@@ -17,6 +17,13 @@ import Bucket from "./Bucket.js";
     ],
     unique: true
 })
+@Index({
+    name: "IX_BucketFile_Stale",
+    columns: [
+        { name: (x) => x.deleteAfter, descending: false }
+    ],
+    filter: (x) => x.deleteAfter !== null
+})
 export default class BucketFile {
 
     @Column({ dataType: "BigInt", key: true, generated: "identity"})

@@ -80,7 +80,7 @@ export default class NamespaceContentService {
                 .withKeys({ namespaceID, sha256 })
                 .select();
 
-            if(c?.ready) {
+            if(c?.ready && !c.stale) {
                 if(await this.isContentSame(c, file)) {
                     return c.contentID;
                 }

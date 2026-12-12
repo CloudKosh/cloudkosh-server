@@ -4,6 +4,9 @@ import sleep from "../../common/sleep.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import DailyWorkflow from "./daily/DailyWorkflow.js";
 import ImportActionWorkflow from "./import-actions/ImportActionWorkflow.js";
+import CleanPartialContentWorkflow from "./clean/CleanPartialContentWorkflow.js";
+import CleanPartialUploadWorkflow from "./clean/CleanPartialUploadWorkflow.js";
+import CleanStaleContentWorkflow from "./clean/CleanStaleContentWorkflow.js";
 
 export default class KoshWorkflowContext extends AppWorkflowContext {
 
@@ -11,6 +14,11 @@ export default class KoshWorkflowContext extends AppWorkflowContext {
         super(s);
 
         this.register(DailyWorkflow);
+
+        this.register(CleanPartialContentWorkflow);
+        this.register(CleanPartialUploadWorkflow);
+        this.register(CleanStaleContentWorkflow);
+
         this.register(ImportActionWorkflow);
     }
 

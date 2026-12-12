@@ -4,6 +4,8 @@ import Workflow, { UniqueActivity } from "@entity-access/entity-access/dist/work
 import ImportActionWorkflow from "../import-actions/ImportActionWorkflow.js";
 import CleanPartialContentWorkflow from "../clean/CleanPartialContentWorkflow.js";
 import ReplicationWorkflow from "../replicate/ReplicationWorkflow.js";
+import CleanPartialUploadWorkflow from "../clean/CleanPartialUploadWorkflow.js";
+import CleanStaleContentWorkflow from "../clean/CleanStaleContentWorkflow.js";
 
 export default class DailyWorkflow extends Workflow {
 
@@ -35,7 +37,11 @@ export default class DailyWorkflow extends Workflow {
     ) {
         // start workflows....
         await ImportActionWorkflow.queue(this.context);
+
         await CleanPartialContentWorkflow.queue(this.context);
+        await CleanPartialUploadWorkflow.queue(this.context);
+        await CleanStaleContentWorkflow.queue(this.context);
+
         await ReplicationWorkflow.queue(this.context);
     }
 }

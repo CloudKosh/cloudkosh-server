@@ -18,6 +18,13 @@ import Index from "@entity-access/entity-access/dist/decorators/Index.js";
     ],
     filter: (x) => x.ready === false
 })
+@Index({
+    name: "IX_NamespaceContent_Stale",
+    columns: [
+        { name: (x) => x.stale, descending: false }
+    ],
+    filter: (x) => x.stale === true
+})
 // @Index({
 //     name: "IX_NamespaceContent_Sync",
 //     columns: [
