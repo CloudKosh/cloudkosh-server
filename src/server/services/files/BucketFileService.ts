@@ -94,6 +94,8 @@ export default class BucketFileService {
 
         let contentIDs: number[];
 
+        let size = 0;
+
         if(keys) {
             contentIDs = [];
             for(const key of keys) {
@@ -104,9 +106,11 @@ export default class BucketFileService {
                             && x.file.path === p.key
                     )
                     .orderBy((x) => x.order)
+                    .include((x) => x.file)
                     .toArray();
-                for(const { contentID } of blocks) {
+                for(const { contentID, file } of blocks) {
                     contentIDs.push(contentID);
+                    size += file.size;
                 }
             }
         } else if (urls) {
@@ -129,7 +133,9 @@ export default class BucketFileService {
 
         await using tx = await this.db.connection.createTransaction();
 
-        const size = files.reduce((p, x) => x.contentSize + p,0);
+        if(files) {
+            size = files.reduce((p, x) => x.contentSize + p,0);
+        }
 
         if(!contentType) {
             contentType = "application/octet-stream";
