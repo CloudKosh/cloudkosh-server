@@ -7,7 +7,6 @@ import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAc
 import StorageService from "./StorageService.js";
 import Range from "../../../common/Range.js";
 import NamespaceContent from "../../model/entities/NamespaceContent.js";
-import ServerLogger from "@entity-access/server-pages/dist/core/ServerLogger.js";
 import { areFilesEqual } from "../../../common/files/FileApi.js";
 import DiskCacheService from "../cache/DiskCacheService.js";
 
@@ -129,7 +128,8 @@ export default class NamespaceContentService {
             const saved = await this.storageService.download(c);
             return await areFilesEqual(file.path, saved.path);
         } catch (error) {
-            ServerLogger.error(error);
+            console.error(error);
+            // ServerLogger.error(error);
         }
         return false;
     }

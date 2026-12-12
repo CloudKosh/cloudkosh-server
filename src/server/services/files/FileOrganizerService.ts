@@ -10,48 +10,49 @@ export default class FileOrganizerService {
 
     @Inject diskCache: DiskCacheService;
 
-    async reorganize(files: LocalFile[]) {
-        // if(files.length===1 && files[0].contentSize <= maxFileSize) {
-        //     return files;
-        // }
+    async reorganize(files: LocalFile[]): Promise<LocalFile[]> {
+        const nonEmptyFiles = files.filter((f) => f.contentSize > 0);
+        if (nonEmptyFiles.length === 0) {
+            return [];
+        }
 
-        const isAlreadyValid = files.every((x, i) =>
-            i === files.length - 1
-                ? x.contentSize > 0 && x.contentSize <= maxFileSize
+        const isAlreadyValid = nonEmptyFiles.every((x, i) =>
+            i === nonEmptyFiles.length - 1
+                ? x.contentSize <= maxFileSize
                 : x.contentSize === maxFileSize
         );
         if (isAlreadyValid) {
-            return files;
+            return nonEmptyFiles;
         }
 
-        const result = [] as LocalFile[];
-        let current: LocalFile;
+        const result: LocalFile[] = [];
+        let current: LocalFile | undefined;
+        let currentSize = 0;
+
         const createNewFile = () => {
             current = this.diskCache.createTempFile(randomUUID());
+            currentSize = 0;
             result.push(current);
         };
-        createNewFile();
-        for(const file of files) {
-            for await(const buf of file.readBuffers(64*1024)) {
+
+        for (const file of nonEmptyFiles) {
+            for await (const buf of file.readBuffers(64 * 1024)) {
                 let buffer = buf;
-                for(;;) {
-                    const freeSpace = maxFileSize - current.contentSize;
-                    if(freeSpace === 0) {
+                while (buffer.length > 0) {
+                    if (!current || currentSize >= maxFileSize) {
                         createNewFile();
-                        continue;
                     }
-                    if(freeSpace >= buffer.length) {
-                        await current.append(buffer);
-                        break;
-                    }
-                    await current.append(buffer.subarray(0, freeSpace));
-                    buffer = buffer.subarray(freeSpace);
-                    if(!buffer.length) {
-                        break;
-                    }
+
+                    const freeSpace = maxFileSize - currentSize;
+                    const toWrite = Math.min(freeSpace, buffer.length);
+
+                    await current!.append(buffer.subarray(0, toWrite));
+                    currentSize += toWrite;
+                    buffer = buffer.subarray(toWrite);
                 }
             }
         }
+
         return result;
     }
 
