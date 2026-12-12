@@ -6,6 +6,16 @@ import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
+/**
+ * https://www.google.com/search?zx=1797093975483&atvm=1&sxsrf=AKL5yDh0PAp2_SKdSw-uUtt011_7QAV6AA%3A1797093975226&ved=0CDgQ2_wOahgKEwjQvsXqqM6YAxUAAAAAHQAAAAAQ9AQ&mstk=AUtExfD52V5o_FFtf2XAPiStFJrrWIP3BuGFsOgmvOsdxM6YQPUNqPM_fzsrxQUYlznAgt3aCqULM4D0ZtglxEnSvAW-gtEom-aqVILEtEoJlxMtJYgQOsjF7iPy2mVderJhcFJTkQeEt9_wNEEhbCp9Wa7QqPkBxo8pV5XpOGLViIJ1tdOM-R3ESgOctmlDqtBrXiDDpf1ZDsflEaNeMQWboIqaXc_W58B2wHvj84EiQe-YnasX-RBojqPeVcQqa79PRXdW3j82UtHpplkDHuUGDoid6PYrKeljsh0gGAqJR5_6qHPuEaAe7StVD6GwtA3UP1kQeYpdFmcDi95_vwMLOJQ1pTxplpB_KMlE-bVq77JwZecBIIdeGN1QY630RdLzBCt1jjEiMyHQiDTqUS5B-8ncDuSAZulsw2CsZnyy0JVtJV3oZgjt6UQWdLntPTi0Et35uetwubk&mtid=LR4ca9_TAee-vr0P-6rT4Qo&csuir=1&aep=26&q=aws+s3+CreateMultipartUpload+api+endpoint&udm=50
+ * Pending copy object
+ * x-amz-copy-source: /{SourceBucket}/{UrlEncodedSourceKey}
+ * 
+ * Multi part 
+ * x-amz-copy-source: /{SourceBucket}/{UrlEncodedSourceKey}
+ * x-amz-copy-source-range: bytes={StartByte}-{EndByte}
+ */
+
 export default class extends BucketObjectPage {
 
     @Inject bfs?: BucketFileService;
