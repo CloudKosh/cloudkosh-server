@@ -21,8 +21,6 @@ export default class DiskStorageClient extends StorageClient {
     }
     protected async read(path: string, file: LocalFile) {
         const filePath = join(this.folder, path);
-        const folder = dirname(filePath);
-        await mkdir(folder, { recursive: true });
         await copyFile(filePath, file.path);
     }
 

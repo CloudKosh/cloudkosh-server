@@ -9,6 +9,7 @@ import BucketFileService from "../../../../../../../server/services/files/Bucket
 import DiskCacheService from "../../../../../../../server/services/cache/DiskCacheService.js";
 import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
 export default class extends BucketObjectPage {
 
@@ -42,6 +43,9 @@ export default class extends BucketObjectPage {
                     bucketID,
                     path
                 }).select();
+                if(!bf) {
+                    throw new EntityAccessError(`PartNumber ${PartNumber} not found for ${this.uploadId}`)
+                }
                 toDelete.push(path);
                 files.push(await this.bfs.downloadFile(bf));
             }
