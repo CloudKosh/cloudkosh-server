@@ -16,6 +16,12 @@ export default class extends BucketObjectPage {
 
     async invokeObjectAsync() {
 
+        const {
+            resolvedBucket: bucket,
+            uploadedFile
+        } = this;
+
+        let path = this.objectPath;
 
         if(this.uploadId) {
 
@@ -24,21 +30,16 @@ export default class extends BucketObjectPage {
             }
 
             // check if uploadId exists...
-            await this.db.bucketFiles.withKeys({ })
+            const exists = await this.db.bucketFiles.withKeys({ bucketID: bucket.bucketID, path: this.uploadId }).select();
+            if(!exists) {
+                return this.s3ErrorContent(414, "Invalid UploadId");
+            }
+
+            // hash is safe it will not be used by the clients...
+            path = this.uploadId + "#" + this.partNumber;
         }
 
-        let bucketFile = this.resolvedObject;
-        if(bucketFile) {
-            return this.s3ErrorContent(421, "Key already exists");
-        }
-
-        const {
-            resolvedBucket: bucket,
-            objectPath: path,
-            uploadedFile
-        } = this;
-
-        bucketFile = await this.bfs.saveFile({
+        const bucketFile = await this.bfs.saveFile({
             bucket,
             path,
             contentType: this.headers["content-type"] ?? "application/octet-stream",

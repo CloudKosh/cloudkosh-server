@@ -3,12 +3,30 @@ import { buildS3ErrorXml } from "../../../../../../../server/extensions/s3/s3xml
 import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
 import Content, { StatusResult } from "@entity-access/server-pages/dist/Content.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
+import { Query } from "@entity-access/server-pages/dist/core/Query.js";
+import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 
 export default class extends BucketObjectPage {
 
     @Inject bfs: BucketFileService;
 
+    @Query("uploadId")
+    uploadId
+
     async invokeObjectAsync() {
+
+        if(this.uploadId) {
+            // delete pending upload ids...
+
+            const search = `${this.uploadId}%`;
+            await this.db.bucketFiles.asQuery()
+                .delete({ search, bucketID: this.resolvedBucket.bucketID }, (x, p) =>
+                    x.bucketID === p.bucketID
+                    && Sql.text.like(x.path, p.search)
+                );
+
+            return new StatusResult(200, {});
+        }
 
         const bucketFile = this.resolvedObject;
 

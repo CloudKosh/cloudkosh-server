@@ -1,4 +1,4 @@
-import { XMLBuilder } from 'fast-xml-parser';
+import { XMLBuilder, XMLParser } from 'fast-xml-parser';
 
 const builder = new XMLBuilder({
   ignoreAttributes: false,
@@ -6,6 +6,14 @@ const builder = new XMLBuilder({
   format: false, // Set to true during debugging for pretty-printed XML
   suppressEmptyNode: false,
 });
+
+export function s3xmlParse(text: string) {
+  const parser = new XMLParser({
+    ignoreAttributes: false,    // Keep attributes (prefixed with "@_" by default)
+    attributeNamePrefix: '@_'   // Optional: customize or set to "" to remove prefix
+  });
+  return parser.parse(text);
+}
 
 const XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>';
 const S3_XMLNS = 'http://amazonaws.com';
