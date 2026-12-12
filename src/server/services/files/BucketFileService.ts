@@ -12,6 +12,7 @@ import { link, unlink } from "fs/promises";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import { existsSync } from "fs";
 import FileOrganizerService from "./FileOrganizerService.js";
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
 @RegisterScoped
 export default class BucketFileService {
@@ -95,7 +96,13 @@ export default class BucketFileService {
         contentType?: string
     }) {
 
+        if(!files.length) {
+            throw new EntityAccessError("No files provided");
+        }
         files = await this.reOrganizer.reorganize(files);
+        if(!files.length) {
+            throw new EntityAccessError("Files reorganization failed");
+        }
 
         const contentIDs = await Promise.all(files.map(
             (x) =>
@@ -106,6 +113,9 @@ export default class BucketFileService {
         await using tx = await this.db.connection.createTransaction();
 
         const size = files.reduce((p, x) => x.contentSize + p,0);
+        if(!size) {
+            throw new EntityAccessError("Cannot store zero sized file");
+        }
 
         if(!contentType) {
             contentType = "application/octet-stream";
