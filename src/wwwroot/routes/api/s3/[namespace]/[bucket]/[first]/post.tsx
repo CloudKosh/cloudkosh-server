@@ -24,11 +24,17 @@ export default class extends BucketObjectPage {
             const data = await buffer(this.request);
             const text = data.toString("utf-8");
 
+
             const xml = s3xmlParse(text);
             const keys = [];
             for(const { PartNumber } of xml.CompleteMultipartUpload.Part) {
                 keys.push(`${this.uploadId}#${PartNumber}`);
             }
+
+            console.log(JSON.stringify({
+                path: this.key,
+                keys                
+            }));
 
             const bf = await this.bfs.saveFile({
                 bucket: this.resolvedBucket,
