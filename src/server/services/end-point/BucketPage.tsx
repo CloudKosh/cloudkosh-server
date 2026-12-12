@@ -5,7 +5,7 @@ import S3EndPointService from "../../extensions/s3/S3EndPointService.js";
 import BucketService from "../bucket/BucketService.js";
 import { verifyS3Signature } from "../../extensions/s3/S3Utils.js";
 import Content from "@entity-access/server-pages/dist/Content.js";
-import { buildS3ErrorXml } from "../../extensions/s3/s3xml.js";
+import { buildS3ErrorXml, buildS3Xml } from "../../extensions/s3/s3xml.js";
 import KoshDbContext from "../../model/KoshDbContext.js";
 import DiskCacheService from "../cache/DiskCacheService.js";
 import { Readable } from "node:stream";
@@ -72,7 +72,7 @@ export default abstract class BucketPage extends Page {
         });
 
         if(!auth.valid) {
-            return Content.text(buildS3ErrorXml("403", auth.errorCode), { status: 403 });
+            return this.s3ErrorContent(403, auth.errorCode);
         }
 
         if(auth.decodedStream) {
@@ -91,5 +91,13 @@ export default abstract class BucketPage extends Page {
     }
 
     abstract invokeBucketAsync(): Promise<Content>;
+
+    protected s3ErrorContent(status: number, message: string) {
+            return Content.text(buildS3ErrorXml(status.toString(), message), { status, contentType: "application/xml" });
+    }
+
+    protected s3Result(root: string, payload, status = 200) {
+        return Content.text(buildS3Xml(root, payload), { status, contentType: "application/xml"});
+    }
 
 }

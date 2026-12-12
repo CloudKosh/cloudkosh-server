@@ -1,20 +1,35 @@
 import Inject from "@entity-access/entity-access/dist/di/di.js";
-import KoshDbContext from "../../../../../../../server/model/KoshDbContext.js";
 import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
-import Content, { StatusResult } from "@entity-access/server-pages/dist/Content.js";
-import { buildS3ErrorXml } from "../../../../../../../server/extensions/s3/s3xml.js";
+import { StatusResult } from "@entity-access/server-pages/dist/Content.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
+import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 
 export default class extends BucketObjectPage {
 
-    @Inject db?: KoshDbContext;
-
     @Inject bfs?: BucketFileService;
 
+    @Query.asNumber("partNumber")
+    partNumber;
+
+    @Query("uploadId")
+    uploadId;
+
     async invokeObjectAsync() {
+
+
+        if(this.uploadId) {
+
+            if(!this.partNumber) {
+                return this.s3ErrorContent(414, "PartNumber is missing");
+            }
+
+            // check if uploadId exists...
+            await this.db.bucketFiles.withKeys({ })
+        }
+
         let bucketFile = this.resolvedObject;
         if(bucketFile) {
-            return Content.text(buildS3ErrorXml("421", "Key already exists"), { status: 421 });
+            return this.s3ErrorContent(421, "Key already exists");
         }
 
         const {

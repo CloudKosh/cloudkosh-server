@@ -1,6 +1,4 @@
-import Content from "@entity-access/server-pages/dist/Content.js";
 import BucketPage from "../../../../../../server/services/end-point/BucketPage.js";
-import { buildS3ErrorXml, buildS3Xml } from "../../../../../../server/extensions/s3/s3xml.js";
 import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 
@@ -19,7 +17,7 @@ export default class extends BucketPage {
 
         const bucket = this.resolvedBucket;
         if(!bucket) {
-            return Content.text(buildS3ErrorXml("404", "NoSuckBucket"), { status: 404 });
+            return this.s3ErrorContent(404, "NoSuchBucket");
         }
 
         let start = 0;
@@ -51,7 +49,7 @@ export default class extends BucketPage {
                 start: start + size
             }), "utf-8").toString("base64");
         }
-        const xml = buildS3Xml('ListBucketResult', {
+        return this.s3Result('ListBucketResult', {
             Name: bucket.name,
             Prefix: this.prefix,
             MaxKeys: 1000,
@@ -64,10 +62,6 @@ export default class extends BucketPage {
                 Size: obj.size,
                 StorageClass: 'STANDARD',
             })),
-        });
-        return Content.text(xml, {
-            status: 200,
-            contentType: "text/xml"
         });
     }
 }
