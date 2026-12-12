@@ -22,4 +22,9 @@ export default class BucketFileEvents extends AuthenticatedEvents<BucketFile> {
     override includeFilter(query: IEntityQuery<BucketFile>, type?: any, key?: string) {
         return query;
     }
+
+    preJson(entity: BucketFile): BucketFile {
+        delete entity.deleteAfter;
+        return entity;
+    }
 }

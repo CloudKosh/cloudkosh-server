@@ -51,6 +51,9 @@ export default class BucketFile {
     @Column({ dataType: "DateTime", default: () => Sql.date.now()})
     dateUpdated: DateTime;
 
+    @Column({ dataType: "DateTime", nullable: true})
+    deleteAfter: DateTime;
+
     /**
      * depth should be 1 at root, so zero can be used to search for all depths.
      */

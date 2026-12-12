@@ -5,6 +5,7 @@ import { newID } from "../../../common/newID.js";
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import KoshDbContext from "../KoshDbContext.js";
 import EncryptionService from "../../services/encryption/EncryptionService.js";
+import { IEntityQuery } from "@entity-access/entity-access/dist/model/IFilterWithParameter.js";
 
 export default class AccessTokenEvents extends AuthenticatedEvents<AccessToken> {
 
@@ -13,6 +14,16 @@ export default class AccessTokenEvents extends AuthenticatedEvents<AccessToken> 
 
     @Inject
     db: KoshDbContext;
+
+    filter(query: IEntityQuery<AccessToken>): IEntityQuery<AccessToken> {
+        if(!this.verify) {
+            return query;
+        }
+        if(this.sessionUser.isAdmin) {
+            return query;
+        }
+        return query.where(this.sessionUser, (x, p) => x.userID === p.userID);
+    }
 
     async afterInsert(entity: AccessToken, entry: ChangeEntry<AccessToken>) {
         entity.displaySecret = `ck-${entity.tokenID}-${newID()}`;
@@ -33,6 +44,11 @@ export default class AccessTokenEvents extends AuthenticatedEvents<AccessToken> 
             }
         }
         entity.encryptedSecret = "";
+    }
+
+    preJson(entity: AccessToken): AccessToken {
+        delete entity.encryptedSecret;
+        return entity;
     }
 
 }
