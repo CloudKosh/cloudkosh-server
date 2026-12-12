@@ -88,14 +88,14 @@ export default class NamespaceContentService {
             }
 
             
-            await using tx = await db.connection.createTransaction(); 
             let keyPath = "";
 
             // insert...
             c = await db.namespaceContents.statements.insert({
                 namespaceID,
                 keyPath,
-                sha256,
+                /** We should write hash only after successful storage save operation */
+                sha256: Buffer.alloc(0),
                 size: file.contentSize
             });
 
@@ -107,14 +107,6 @@ export default class NamespaceContentService {
             keyPath = `${keyPath.substring(0,2)}/${keyPath.substring(2,4)}/${keyPath}`;
 
             c.keyPath = keyPath;
-            await db.namespaceContents.withKeys({
-                namespaceID,
-                contentID,
-            }).update({
-                keyPath
-            });
-
-            await tx.commit();
 
             await this.storageService.save(c, file);
 
@@ -122,6 +114,8 @@ export default class NamespaceContentService {
                 namespaceID,
                 contentID,
             }).update({
+                sha256,
+                keyPath,
                 ready: true
             });
 
