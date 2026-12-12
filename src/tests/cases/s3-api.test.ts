@@ -1,9 +1,11 @@
 import { fileURLToPath } from "node:url";
 import TestContext from "../core/TestContext.js";
 import assert from "node:assert";
-import { readFile } from "node:fs/promises";
+import { appendFile } from "node:fs/promises";
 import { spawnPromise } from "../../common/spawnPromise.js";
 import { SpawnOptionsWithoutStdio } from "node:child_process";
+import Range from "../../common/Range.js";
+import { assertFilesAreEqual } from "../core/assertFilesEqual.js";
 
 export default async function() {
 
@@ -12,8 +14,6 @@ export default async function() {
     const bucket = context.config.bucket.name;
 
     const filePath = fileURLToPath(import.meta.url);
-
-    const originalFileContent = await readFile(filePath, "utf-8");
 
     await assertRun("apk", [ "add", "aws-cli"]);
 
@@ -32,12 +32,27 @@ export default async function() {
 
     await assertRun("aws", ["s3", "cp", `s3://${bucket}/b1/file.txt`, copyPath], options);
 
-    const downloadedContent = await readFile(copyPath, "utf-8");
-
-    assert.equal(originalFileContent, downloadedContent);
+    await assertFilesAreEqual(filePath, copyPath);
 
     await assertRun("aws", ["s3", "sync", `s3://${bucket}/b1`, "/tmp/b1"], options);
 
+    await assertFilesAreEqual(filePath, "/tmp/b1/file.txt");
+
+    const largeFilePath = "/tmp/large-file.jpg";
+
+    // create large file
+    const buf = Buffer.from(Array.from(Range.range(0, 0xFFFF)));
+    for(const _ of Range.range(0,0xA0)) {
+        await appendFile(largeFilePath, buf);
+    }
+
+    await assertRun("aws", ["configure", "set", "default.s3.multipart_threshold", "5MB"]);
+    await assertRun("aws", ["configure", "set", "default.s3.multipart_chunksize", "5MB"]);
+
+    await assertRun("aws", ["s3", "cp", largeFilePath, `s3://${bucket}/b1/large-file.jpg`], options)
+    await assertRun("aws", ["s3", "cp", `s3://${bucket}/b1/large-file.jpg`, largeFilePath + "2"], options)
+
+    await assertFilesAreEqual(largeFilePath, largeFilePath + "2");
 }
 
 async function assertRun(cmd: string, args: string[], options?: SpawnOptionsWithoutStdio) {

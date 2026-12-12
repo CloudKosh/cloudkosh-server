@@ -9,7 +9,7 @@ for(const file of readdirSync(folder, { withFileTypes: true, recursive: true }))
         continue;
     }
 
-    if(file.name.endsWith(".js")) {
+    if(file.name.endsWith(".test.js")) {
         const script = join(file.parentPath, file.name);
         const all = await import(script);
 
