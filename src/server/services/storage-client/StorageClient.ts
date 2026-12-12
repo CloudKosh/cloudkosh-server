@@ -1,3 +1,4 @@
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 
 export interface IObject {
@@ -25,11 +26,14 @@ export default abstract class StorageClient {
         return this.deleteObject(path);
     }
 
-    public download(path: string, file: LocalFile) {
+    public async download(path: string, file: LocalFile) {
         if(this.root) {
             path = `${this.root}/${path}`;
         }
-        return this.read(path, file);
+        await this.read(path, file);
+        if(!file.exists) {
+            throw new EntityAccessError(`Failed to restore file ${path} to ${file.path}`);
+        }
     }
 
     public save(path: string, file: LocalFile) {

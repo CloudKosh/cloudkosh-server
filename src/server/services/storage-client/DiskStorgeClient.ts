@@ -2,6 +2,7 @@ import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import StorageClient, { IObjectList } from "./StorageClient.js";
 import { dirname, join } from "node:path";
 import { copyFile, mkdir, unlink } from "node:fs/promises";
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
 export default class DiskStorageClient extends StorageClient {
 
@@ -10,6 +11,9 @@ export default class DiskStorageClient extends StorageClient {
     }
 
     protected async write(path: string, file: LocalFile) {
+        if(!file.exists){
+            throw new EntityAccessError(`Source file ${file.path} does not exist`)
+        }
         const filePath = join(this.folder, path);
         const folder = dirname(filePath);
         await mkdir(folder, { recursive: true });
@@ -17,6 +21,8 @@ export default class DiskStorageClient extends StorageClient {
     }
     protected async read(path: string, file: LocalFile) {
         const filePath = join(this.folder, path);
+        const folder = dirname(filePath);
+        await mkdir(folder, { recursive: true });
         await copyFile(filePath, file.path);
     }
 

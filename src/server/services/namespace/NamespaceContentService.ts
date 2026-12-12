@@ -101,7 +101,7 @@ export default class NamespaceContentService {
 
             const { contentID } = c;
 
-            keyPath = `${sha256.toString("hex")}/${c.contentID}`;
+            keyPath = `${sha256.toString("hex")}.${c.contentID}`;
 
             // 2 level of directories are better for local file caching
             keyPath = `${keyPath.substring(0,2)}/${keyPath.substring(2,4)}/${keyPath}`;
