@@ -11,9 +11,9 @@ export default class FileOrganizerService {
     @Inject diskCache: DiskCacheService;
 
     async reorganize(files: LocalFile[]) {
-        if(files.length===1 && files[0].contentSize <= maxFileSize) {
-            return files;
-        }
+        // if(files.length===1 && files[0].contentSize <= maxFileSize) {
+        //     return files;
+        // }
 
         const isAlreadyValid = files.every((x, i) =>
             i === files.length - 1
