@@ -43,7 +43,7 @@ export default class extends BucketObjectPage {
 
     async invokeObjectAsync() {
 
-        if(this.tagging !== void 0) {
+        if(this.request.URL.searchParams.has("tagging")) {
             return new StatusResult(200, {});
         }
 
@@ -68,8 +68,7 @@ export default class extends BucketObjectPage {
         }
 
         if(this.uploadedFile.contentSize <= 0) {
-            console.log(this.request.URL.toString());
-            console.log( Object.entries({ ... this.headers }).map(([x,y]) => `${x}: ${y}`).join("\n"));
+            this.logRequest();
             throw new EntityAccessError("Request body was not supplied for upload");
         }
 
@@ -110,6 +109,10 @@ export default class extends BucketObjectPage {
         if(deleteAfter) {
             await this.db.bucketFiles.withKeys({ bucketFileID: bucketFile.bucketFileID})
                 .update({ deleteAfter });
+        }
+
+        if(this.copySource) {
+            console.log(`COPY ${this.key} from ${this.copySource} sent etag as ${bucketFile.etag}`)
         }
 
         return new StatusResult(200, {

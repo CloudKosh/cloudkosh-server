@@ -17,7 +17,7 @@ export default class extends BucketObjectPage {
             return this.s3ErrorContent(404, "NoSuckKey");
         }
 
-        if(this.tagging !== void 0) {
+        if(this.request.URL.searchParams.has("tagging")) {
             return this.s3Result("Tagging", {
                 TagSet: {}
             });

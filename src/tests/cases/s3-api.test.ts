@@ -6,6 +6,7 @@ import { spawnPromise } from "../../common/spawnPromise.js";
 import { SpawnOptionsWithoutStdio } from "node:child_process";
 import Range from "../../common/Range.js";
 import { assertFilesAreEqual } from "../core/assertFilesEqual.js";
+import { styleText } from "node:util";
 
 export default async function() {
 
@@ -63,4 +64,5 @@ export default async function() {
 async function assertRun(cmd: string, args: string[], options?: SpawnOptionsWithoutStdio) {
     const { status, all } = await spawnPromise(cmd, args, options);
     assert(!status, all );
+    console.log(styleText("green", `${cmd} ${args.join(" ")} succeeded`));
 }

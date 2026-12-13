@@ -2,7 +2,6 @@ import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
 import { randomUUID } from "node:crypto";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
-import { buffer } from "node:stream/consumers";
 import { s3xmlParse } from "../../../../../../../server/extensions/s3/s3xml.js";
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
@@ -27,15 +26,18 @@ export default class extends BucketObjectPage {
 
         if(this.uploadId) {
             // read body...
-            const data = await buffer(this.request);
-            const text = data.toString("utf-8");
 
             const bucketID = this.resolvedBucket.bucketID;
-
+            const text = await this.uploadedFile.readAsText();
             const xml = s3xmlParse(text);
 
             let files = [] as LocalFile[];
             const toDelete = [this.uploadId];
+
+            if(!xml.CompleteMultipartUpload) {
+                this.logRequest();
+                console.log(text);
+            } 
 
             for(const { PartNumber } of xml.CompleteMultipartUpload.Part) {
                 const path = this.uploadId + "#" + PartNumber;
@@ -69,7 +71,7 @@ export default class extends BucketObjectPage {
                 Bucket: this.bucket,
                 Key: this.key,
                 ETag: bf.etag
-            });
+            }, 200, true);
         }
 
 

@@ -14,6 +14,7 @@ import BucketFile from "../../model/entities/BucketFile.js";
 import { SessionUser } from "@entity-access/server-pages/dist/core/SessionUser.js";
 import { randomUUID } from "node:crypto";
 import TempFileService from "../cache/TempFileService.js";
+import { styleText } from "node:util";
 export default abstract class BucketPage extends Page {
 
     @Route
@@ -99,8 +100,17 @@ export default abstract class BucketPage extends Page {
             return Content.text(buildS3ErrorXml(status.toString(), message), { status, contentType: "application/xml" });
     }
 
-    protected s3Result(root: string, payload, status = 200) {
-        return Content.text(buildS3Xml(root, payload), { status, contentType: "application/xml"});
+    protected s3Result(root: string, payload, status = 200, log = false) {
+        const text = buildS3Xml(root, payload);
+        if(log) {
+            console.log(styleText("yellow", text));
+        }
+        return Content.text(text, { status, contentType: "application/xml"});
+    }
+
+    protected logRequest() {
+        console.log(this.request.URL.toString());
+        console.log(Object.entries(this.request.headers).map(([x,y]) => `${x}: ${y}`).join("\n"));
     }
 
 }
