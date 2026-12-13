@@ -120,11 +120,15 @@ export default class BucketFileService {
         if(!contentType) {
             contentType = "application/octet-stream";
         }
+
+        const dateCreated = DateTime.now;
         
         const bucketFile = await this.db.bucketFiles.statements.insert({
             bucketID,
             path,
             contentType,
+            dateCreated,
+            dateUpdated: dateCreated,
             size,
             etag: ""
         });
