@@ -1,6 +1,6 @@
 import { globalEnv } from "../../globalEnv.js";
 import { globalServices } from "../../globalServices.js";
-import LockFile from "@entity-access/server-pages/dist/cache/LockFile.js";
+import FileLock from "@entity-access/server-pages/dist/core/FileLock.js";
 import KoshDbContext from "../model/KoshDbContext.js";
 import WorkflowStorage from "@entity-access/entity-access/dist/workflows/WorkflowStorage.js";
 
@@ -8,7 +8,7 @@ export default async function seed() {
     using scope = globalServices.createScope();
 
     // making sure multiple workers don't interfere
-    using _ = await LockFile.lock(`seed-lock-${globalEnv.serverID}.lock`);
+    using _ = await FileLock.lock(`seed-lock-${globalEnv.serverID}.lock`);
 
     const db = scope.resolve(KoshDbContext);
 

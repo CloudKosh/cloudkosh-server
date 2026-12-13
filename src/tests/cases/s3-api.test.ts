@@ -51,6 +51,13 @@ export default async function() {
     await assertRun("aws", ["s3", "cp", `s3://${bucket}/b1/large-file.jpg`, largeFilePath + "2"], options)
 
     await assertFilesAreEqual(largeFilePath, largeFilePath + "2");
+
+    await assertRun("aws", ["s3", "cp", `s3://${bucket}/b1/large-file.jpg`, `s3://${bucket}/b1/large-file-2.jpg`], options)
+
+    await assertRun("aws", ["s3", "cp", `s3://${bucket}/b1/large-file-2.jpg`, largeFilePath + "3"], options)
+
+    await assertFilesAreEqual(largeFilePath, largeFilePath + "3");
+
 }
 
 async function assertRun(cmd: string, args: string[], options?: SpawnOptionsWithoutStdio) {
