@@ -14,6 +14,7 @@ import Bucket from "../../model/entities/Bucket.js";
 import BucketFile from "../../model/entities/BucketFile.js";
 import { SessionUser } from "@entity-access/server-pages/dist/core/SessionUser.js";
 import { randomUUID } from "node:crypto";
+import TempFileService from "../cache/TempFileService.js";
 export default abstract class BucketPage extends Page {
 
     @Route
@@ -31,7 +32,7 @@ export default abstract class BucketPage extends Page {
 
     @Inject bs: BucketService;
 
-    @Inject diskCache: DiskCacheService;
+    @Inject protected tfs: TempFileService;
 
     protected resolvedBucket: Bucket;
     protected resolvedObject: BucketFile;
@@ -46,12 +47,10 @@ export default abstract class BucketPage extends Page {
         let uploadedFile: LocalFile;
 
         if (/put/i.test(this.request.method)) {
-            uploadedFile = this.diskCache.createTempFile("tmp.dat");
+            uploadedFile = this.tfs.createTempFile("tmp.dat");
             this.uploadedFile = uploadedFile;
 
             await uploadedFile.writeAll(this.request);
-
-            this.registerDisposable(uploadedFile);
 
             bodyStream = uploadedFile.openReadStream();
         }
@@ -79,8 +78,7 @@ export default abstract class BucketPage extends Page {
             // console.log(JSON.stringify({
             //     warning: "incoming-stream-re-written"
             // }))
-            this.uploadedFile = this.diskCache.createTempFile("tmp.dat");
-            this.registerDisposable(this.uploadedFile);
+            this.uploadedFile = this.tfs.createTempFile("tmp.dat");
 
             await this.uploadedFile.writeAll(auth.decodedStream);
         }

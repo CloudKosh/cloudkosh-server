@@ -19,7 +19,7 @@ const minSize = tempSize / 2;
 @RegisterSingleton
 export default class DiskCacheService extends BaseDiskCache {
 
-    private tmp: BaseDiskCache;
+    public readonly tmp: BaseDiskCache;
 
     constructor() {
         super({
@@ -34,6 +34,10 @@ export default class DiskCacheService extends BaseDiskCache {
             keepTTLSeconds: 60*60,
             maxAge: 1
         });
+    }
+
+    newTempFolder() {
+        return this.tmp.newFolder();
     }
 
     async link(localFile: LocalFile, fileName: string, contentType: string) {
@@ -51,7 +55,7 @@ export default class DiskCacheService extends BaseDiskCache {
             throw new EntityAccessError(`Failed to download ${u}\n${await rs.text()}`);
         }
         const { base } = path.parse(u.pathname);
-        const lf = this.createTempFile(base);
+        const lf = this.tmp.createTempFile(base);
         await lf.writeAll(rs.body as any as Readable);
         return lf;
     }
