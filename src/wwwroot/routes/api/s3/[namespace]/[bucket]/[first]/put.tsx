@@ -112,11 +112,14 @@ export default class extends BucketObjectPage {
         }
 
         if(this.copySource) {
-            console.log(`COPY ${this.key} from ${this.copySource} sent etag as ${bucketFile.etag}`)
+            return this.s3Result("CopyPartResult", {
+                LastModified: bucketFile.dateUpdated.toISOString(),
+                ETag: `"${bucketFile.etag}"`
+            });
         }
 
         return new StatusResult(200, {
-            etag: bucketFile.etag,
+            etag: `"${bucketFile.etag}"`,
         });
     }
 }
