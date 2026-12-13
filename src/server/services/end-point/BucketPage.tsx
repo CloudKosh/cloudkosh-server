@@ -7,7 +7,6 @@ import { verifyS3Signature } from "../../extensions/s3/S3Utils.js";
 import Content from "@entity-access/server-pages/dist/Content.js";
 import { buildS3ErrorXml, buildS3Xml } from "../../extensions/s3/s3xml.js";
 import KoshDbContext from "../../model/KoshDbContext.js";
-import DiskCacheService from "../cache/DiskCacheService.js";
 import { Readable } from "node:stream";
 import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import Bucket from "../../model/entities/Bucket.js";

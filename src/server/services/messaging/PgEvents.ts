@@ -4,7 +4,7 @@ import pg from "pg";
 import sleep from "../../../common/sleep.js";
 import { nextTick } from "node:process";
 import { globalEnv } from "../../../globalEnv.js";
-import LockFile from "@entity-access/server-pages/dist/cache/LockFile.js";
+import FileLock from "@entity-access/server-pages/dist/core/FileLock.js";
 
 export type messageTypes = string;
 
@@ -77,7 +77,7 @@ export default class PgEvents {
             for(let i=0;i<10;i++) {
 
                 // locking queue messages
-                using _fx = await LockFile.lock(`pg-events-msg${message}`);
+                using _fx = await FileLock.lock(`pg-events-msg${message}`);
 
                 const id = "social_" + message.replace(/[^a-zA-Z0-9]/g, "_");
                 const c = new pg.Client(globalEnv.db);
