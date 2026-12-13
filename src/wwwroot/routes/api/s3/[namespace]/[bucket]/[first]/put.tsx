@@ -3,6 +3,7 @@ import BucketObjectPage from "../../../../../../../server/services/end-point/Buc
 import { StatusResult } from "@entity-access/server-pages/dist/Content.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 import { Query } from "@entity-access/server-pages/dist/core/Query.js";
+import { Header } from "@entity-access/server-pages/dist/core/Header.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
@@ -25,6 +26,15 @@ export default class extends BucketObjectPage {
 
     @Query("uploadId")
     uploadId;
+
+    @Header("x-amz-copy-source")
+    copySource
+
+    @Header("x-amz-copy-source-range")
+    copySourceRange
+
+    @Header("x-amz-metadata-directive")
+    metadataDirective
 
     async invokeObjectAsync() {
 
