@@ -24,7 +24,11 @@ export default class TempFileService implements Disposable {
 
     [Symbol.dispose]() {
         for(const file of this.files) {
-            file[Symbol.dispose]();
+            try {
+                file[Symbol.asyncDispose]()?.catch(console.error);
+            } catch (error) {
+                console.error(error);
+            }
         }
     }
 
