@@ -29,6 +29,9 @@ export default class extends BucketObjectPage {
     @Query("uploadId")
     uploadId;
 
+    @Query("tagging")
+    tagging: string;
+
     @Header("x-amz-copy-source")
     copySource: string;
 
@@ -39,6 +42,10 @@ export default class extends BucketObjectPage {
     metadataDirective: string;
 
     async invokeObjectAsync() {
+
+        if(this.tagging !== void 0) {
+            return new StatusResult(200, {});
+        }
 
         if(this.copySource) {
             const copyPath = this.copySource.split("/")

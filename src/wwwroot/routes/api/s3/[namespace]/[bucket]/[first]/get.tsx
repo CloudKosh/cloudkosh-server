@@ -2,16 +2,25 @@ import Inject from "@entity-access/entity-access/dist/di/di.js";
 import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
 import { TempFileResult } from "@entity-access/server-pages/dist/Content.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
+import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 
 export default class extends BucketObjectPage {
 
     @Inject bfs: BucketFileService;
 
-    async invokeObjectAsync() {
+    @Query("tagging")
+    tagging: string;
 
+    async invokeObjectAsync() {
         const bucketFile = this.resolvedObject;
         if(!bucketFile) {
             return this.s3ErrorContent(404, "NoSuckKey");
+        }
+
+        if(this.tagging !== void 0) {
+            return this.s3Result("Tagging", {
+                TagSet: {}
+            });
         }
 
         const file = await this.bfs.downloadFile(bucketFile);

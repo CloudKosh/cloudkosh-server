@@ -45,7 +45,7 @@ export default abstract class BucketPage extends Page {
         let bodyStream: Readable = void 0;
         let uploadedFile: LocalFile;
 
-        if (/put/i.test(this.request.method)) {
+        if (/^(put|post)$/i.test(this.request.method)) {
             uploadedFile = this.tfs.createTempFile("tmp.dat");
             this.uploadedFile = uploadedFile;
 
