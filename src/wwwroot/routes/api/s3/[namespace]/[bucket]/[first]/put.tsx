@@ -47,6 +47,10 @@ export default class extends BucketObjectPage {
             return new StatusResult(200, {});
         }
 
+        if(this.request.URL.searchParams.has("acl")) {
+            return new StatusResult(200, {});
+        }
+
         if(this.copySource) {
             const copyPath = this.copySource.split("/")
                 .filter((x) => x !== "." && x !== "..")

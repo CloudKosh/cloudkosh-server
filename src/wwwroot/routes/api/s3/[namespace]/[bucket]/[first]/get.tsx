@@ -1,6 +1,6 @@
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
-import { TempFileResult } from "@entity-access/server-pages/dist/Content.js";
+import { StatusResult, TempFileResult } from "@entity-access/server-pages/dist/Content.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 
@@ -11,6 +11,9 @@ export default class extends BucketObjectPage {
     @Query("tagging")
     tagging: string;
 
+    @Query("acl")
+    acl: string;
+
     async invokeObjectAsync() {
         const bucketFile = this.resolvedObject;
         if(!bucketFile) {
@@ -20,6 +23,10 @@ export default class extends BucketObjectPage {
         if(this.request.URL.searchParams.has("tagging")) {
             return this.s3Result("Tagging", {
                 TagSet: {}
+            });
+        }
+        if(this.request.URL.searchParams.has("acl")) {
+            return this.s3Result("AccessControlPolicy", {
             });
         }
 
