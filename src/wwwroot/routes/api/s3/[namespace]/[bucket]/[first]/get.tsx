@@ -1,6 +1,6 @@
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
-import { StatusResult, TempFileResult } from "@entity-access/server-pages/dist/Content.js";
+import { TempFileResult } from "@entity-access/server-pages/dist/Content.js";
 import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 
