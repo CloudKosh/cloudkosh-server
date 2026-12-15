@@ -24,7 +24,8 @@ export default class EmailService {
             port,
             username,
             password,
-            from
+            from,
+            secure
         } = globalEnv.smtp;
         if(!host) {
             console.log(`Cannot send email, SMTP host and credentials are missing`);
@@ -40,7 +41,9 @@ export default class EmailService {
                     username,
                     password
                 }
-            }
+            },
+            ssl: secure,
+            startTLS: !secure
         });
 
         const mail = new MailComposer({

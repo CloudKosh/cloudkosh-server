@@ -19,6 +19,7 @@ export default class ESmtpClient {
         hosts = void 0 as string[],
         servername = void 0 as string,
         startTLS = true,
+        ssl = false,
         helo = void 0 as string,
         auth = void 0 as ISmtpAuth,
         logger = void 0 as ((data) => void)
@@ -51,7 +52,7 @@ export default class ESmtpClient {
             port,
             host,
             servername,
-            ssl: false,
+            ssl,
             logger
         });
 
