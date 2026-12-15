@@ -86,6 +86,8 @@ export default class LoginSessionService {
 
         if(!globalEnv.smtp.host) {
             console.log(`Login code for ${user.emailAddress} is ${v.verificationToken}`);
+        } else {
+            console.log(`Sending Email to ${globalEnv.smtp.host}:${globalEnv.smtp.port} with ${globalEnv.smtp.username}`)
         }
 
         await this.emailService.send({
