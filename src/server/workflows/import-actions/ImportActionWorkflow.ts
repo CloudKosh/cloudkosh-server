@@ -1,4 +1,4 @@
-import Inject from "@entity-access/entity-access/dist/di/di.js";
+import Inject, { ServiceProvider } from "@entity-access/entity-access/dist/di/di.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Workflow, { UniqueActivity } from "@entity-access/entity-access/dist/workflows/Workflow.js";
 import WorkflowContext from "@entity-access/entity-access/dist/workflows/WorkflowContext.js";
@@ -11,6 +11,7 @@ import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import { createWriteStream } from "node:fs";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import TaskManager from "@entity-access/entity-access/dist/common/TaskManager.js";
+import TempFileService from "../../services/cache/TempFileService.js";
 
 export default class ImportActionWorkflow extends Workflow<number> {
 
@@ -105,6 +106,9 @@ export default class ImportActionWorkflow extends Workflow<number> {
                     return
                 }
 
+                const scope = ServiceProvider.createScope(this);
+                const tfs = scope.resolve(TempFileService);
+
                 // @ts-expect-error protected
                 tasks.push(tm.queueRun(async () => {
 
@@ -112,7 +116,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
                     total = Number(total) + 1;
                     objectsImported = Number(objectsImported) + 1;
                     sizeImported = Number(sizeImported) + Number(size);
-                    const file = tf.createTempFile(basename(path));
+                    using file = tfs.createTempFile(basename(path));
                     await c.download(path, file);
                     const files = await this.split(tf, file);
                     await bfs.saveFile({

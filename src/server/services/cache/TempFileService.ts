@@ -8,24 +8,32 @@ export default class TempFileService implements Disposable {
     @Inject
     private diskCache: DiskCacheService;
 
-    private files: LocalFile[] = [];
+    private files = new Set<LocalFile>();
 
     createTempFile(name = "file.dat") {
         const f = this.diskCache.tmp.createTempFile(name);
-        this.files.push(f);
-        return f;
+        this.files.add(f);
+        f[Symbol.dispose] = () => {
+            f[Symbol.asyncDispose]().catch(console.error);
+            this.files.delete(f);
+        }
+        return f as LocalFile & Disposable;
     }
 
     async download(url: string) {
         const file = await this.diskCache.download(url);
-        this.files.push(file);
+        this.files.add(file);
+        file[Symbol.dispose] = () => {
+            file[Symbol.asyncDispose]().catch(console.error);
+            this.files.delete(file);
+        }
         return file;
     }
 
     [Symbol.dispose]() {
         for(const file of this.files) {
             try {
-                file[Symbol.asyncDispose]()?.catch(console.error);
+                file[Symbol.dispose]();
             } catch (error) {
                 console.error(error);
             }
