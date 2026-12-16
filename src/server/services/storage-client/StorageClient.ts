@@ -43,8 +43,8 @@ export default abstract class StorageClient {
         return this.write(path, file);
     }
 
-    public list(nextToken: string) {
-        return this.listObjects(this.root, nextToken);
+    public list(nextToken: string, size = 1000) {
+        return this.listObjects(this.root, nextToken, size);
     }
 
     protected abstract write(path: string, file: LocalFile): Promise<void>;
@@ -53,6 +53,6 @@ export default abstract class StorageClient {
 
     protected abstract deleteObject(path: string): Promise<void>;
 
-    protected abstract listObjects(prefix: string, nextToken: string): Promise<IObjectList>
+    protected abstract listObjects(prefix: string, nextToken: string, size): Promise<IObjectList>
     
 }

@@ -79,7 +79,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
 
             for(let i=0;i<100;i++) {
 
-                const { objects, next } = await c.list(nextToken); 
+                const { objects, next } = await c.list(nextToken, 200); 
 
                 const tm = new TaskManager();
                 const tasks = [] as Promise<any>[];
@@ -123,14 +123,6 @@ export default class ImportActionWorkflow extends Workflow<number> {
                             files,
                             path: filePath,
                             contentType: file.contentType
-                        });
-
-                        await db.importTasks.withKeys({ taskID }).update({
-                            status: "started",
-                            sizeImported,
-                            objectsImported,
-                            nextToken: next,
-                            dateUpdated: DateTime.now
                         });
 
                     }));

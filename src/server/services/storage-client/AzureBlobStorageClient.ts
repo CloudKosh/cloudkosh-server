@@ -33,7 +33,7 @@ export default class AzureBlobStorageClient extends StorageClient {
     }
 
 
-    async listObjects(prefix, continuationToken: string): Promise<IObjectList> {
+    async listObjects(prefix, continuationToken: string, maxPageSize = 1000): Promise<IObjectList> {
 
         console.log(`Listing ${prefix} from ${this.client.accountName}/${this.client.containerName}`)
 
@@ -50,7 +50,8 @@ export default class AzureBlobStorageClient extends StorageClient {
             includeMetadata: true,
             
         }).byPage({
-            continuationToken
+            continuationToken,
+            maxPageSize
         })) {
             return {
                 objects: page.segment.blobItems.map((x) => ({

@@ -45,7 +45,7 @@ export default class S3StorageClient extends StorageClient {
         }))
     }
 
-    async listObjects(Prefix, next): Promise<IObjectList> {
+    async listObjects(Prefix, next, MaxKeys = 1000): Promise<IObjectList> {
 
         if(!Prefix) {
             Prefix = void 0;
@@ -54,6 +54,7 @@ export default class S3StorageClient extends StorageClient {
         const r = await this.client.send(new ListObjectsV2Command({
             Bucket: this.bucket,
             Prefix,
+            MaxKeys,
             ContinuationToken: next
         }));
 
