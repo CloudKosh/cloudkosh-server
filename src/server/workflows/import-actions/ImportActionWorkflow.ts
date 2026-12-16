@@ -124,6 +124,15 @@ export default class ImportActionWorkflow extends Workflow<number> {
                             path: filePath,
                             contentType: file.contentType
                         });
+
+                        await db.importTasks.withKeys({ taskID }).update({
+                            status: "started",
+                            sizeImported,
+                            objectsImported,
+                            nextToken: next,
+                            dateUpdated: DateTime.now
+                        });
+
                     }));
 
                 }
