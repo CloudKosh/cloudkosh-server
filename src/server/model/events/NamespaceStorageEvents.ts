@@ -7,6 +7,8 @@ import KoshDbContext from "../KoshDbContext.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import EncryptionService from "../../services/encryption/EncryptionService.js";
 import { globalEnv } from "../../../globalEnv.js";
+import WorkflowContext from "@entity-access/entity-access/dist/workflows/WorkflowContext.js";
+import ReplicationWorkflow from "../../workflows/replicate/ReplicationWorkflow.js";
 
 export default class NamespaceStorageEvents extends AuthenticatedEvents<NamespaceStorage> {
 
@@ -15,6 +17,9 @@ export default class NamespaceStorageEvents extends AuthenticatedEvents<Namespac
 
     @Inject
     private es: EncryptionService;
+
+    @Inject
+    private wc: WorkflowContext;
 
     filter(query: IEntityQuery<NamespaceStorage>) {
         if(this.sessionUser.isAdmin) {
@@ -62,6 +67,8 @@ export default class NamespaceStorageEvents extends AuthenticatedEvents<Namespac
         await this.db.namespaceStorages.where(entity, (x, p) => x.namespaceID === p.namespaceID
             && x.storageID !== p.storageID)
             .update((x) => ({ writePriority: x.writePriority + 1 }));
+
+        await ReplicationWorkflow.queue(this.wc, entity.storageID);
     }
 
     async beforeDelete(entity: NamespaceStorage, entry: ChangeEntry<NamespaceStorage>) {
