@@ -46,7 +46,7 @@ export default class ImportTask {
     sourceType: storageTypesType;
 
     @Column({ dataType: "Char", nullable: true})
-    root: string;
+    folder: string;
 
     @Column({ dataType: "Char", nullable: true})
     encryptedConnectionString: string;
@@ -65,6 +65,19 @@ export default class ImportTask {
 
     @Column({ dataType: "Char", nullable: true})
     encryptedSecretAccessKey: string;
+
+    @Column({ dataType: "Char", nullable: true})
+    host: string;
+
+    @Column({ dataType: "Int", nullable: true})
+    port: number;
+
+    @Column({ dataType: "Char", nullable: true})
+    username: string;
+
+    @Column({ dataType: "Char", nullable: true})
+    encryptedPassword: string;
+
 
     @Column({ dataType: "Char", nullable: true})
     container: string;
@@ -89,6 +102,9 @@ export default class ImportTask {
 
     @JsonProperty({})
     secretAccessKey: string;
+
+    @JsonProperty({})
+    password: string;
 
     destNamespace: Namespace;
     destBucket: Bucket;

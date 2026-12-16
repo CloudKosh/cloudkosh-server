@@ -5,20 +5,25 @@ import S3StorageClient from "./S3StorageClient.js";
 import type StorageClient from "./StorageClient.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import AzureBlobStorageClient from "./AzureBlobStorageClient.js";
-import DiskStorageClient from "./DiskStorgeClient.js";
+import DiskStorageClient from "./DiskStorageClient.js";
 import ScpStorageClient from "./ScpStorageClient.js";
 
 export interface IRemoteStorage {
     sourceType?: "s3" | "azure-blobs" | "azure-blob" | "cloud-kosh-bucket" | "cloud-kosh-ns" | "disk" | "scp";
     type?: "s3" | "azure-blobs" | "azure-blob" | "cloud-kosh-bucket" | "cloud-kosh-ns" | "disk" | "scp";
-    accessKeyID: string;
-    encryptedSecretAccessKey: string;
+    accessKeyID?: string;
+    encryptedSecretAccessKey?: string;
     encryptedConnectionString?: string;
     container?: string;
-    root?: string;
-    region: string;
-    endpoint: string;
-    bucket: string;
+    folder?: string;
+    region?: string;
+    endpoint?: string;
+    bucket?: string;
+
+    host?: string;
+    port?: number;
+    username?: string;
+    encryptedPassword?: string;
 }
 
 @RegisterSingleton
@@ -33,10 +38,14 @@ export default class StorageClientService {
         encryptedSecretAccessKey,
         encryptedConnectionString = void 0,
         container= void 0,
-        root = void 0,
+        folder = void 0,
         region,
         endpoint,
-        bucket
+        bucket,
+        host = void 0,
+        port = void 0,
+        username = void 0,
+        encryptedPassword = void 0,
     }: IRemoteStorage) {
 
         switch(type) {
@@ -56,21 +65,23 @@ export default class StorageClientService {
                         secretAccessKey
                     }
                 });
-                return new S3StorageClient(client, bucket, root) as StorageClient;
+                return new S3StorageClient(client, bucket, folder) as StorageClient;
             
             case "azure-blob":
             case "azure-blobs":
 
                 const connectionString = this.es.general.decrypt(encryptedConnectionString);
-                return new AzureBlobStorageClient(connectionString, container ?? bucket, root);
+                return new AzureBlobStorageClient(connectionString, container ?? bucket, folder);
 
             case "disk":
-                return new DiskStorageClient(bucket, root);
+                return new DiskStorageClient(bucket, folder);
             case "scp":
                 return new ScpStorageClient({
-                    host: endpoint,
-                    password: s
-                }, root);
+                    host,
+                    password: this.es.general.decrypt(encryptedPassword),
+                    username,
+                    port
+                }, folder);
 
         }
 

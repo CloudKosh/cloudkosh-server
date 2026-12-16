@@ -37,7 +37,7 @@ export default class ImportTaskEvents extends AuthenticatedEvents<ImportTask> {
     }
 
     beforeInsert(entity: ImportTask, entry: ChangeEntry<ImportTask>) {
-        entity.root = entity.root?.trim();
+        entity.folder = entity.folder?.trim();
 
         if(entity.connectionString) {
             entity.encryptedConnectionString = this.es.general.encrypt(entity.connectionString);
@@ -47,6 +47,9 @@ export default class ImportTaskEvents extends AuthenticatedEvents<ImportTask> {
             entity.encryptedSecretAccessKey = this.es.general.encrypt(entity.secretAccessKey);
         }
 
+        if(entity.password) {
+            entity.encryptedPassword = this.es.general.encrypt(entity.password);
+        }
     }
 
     async afterInsert(entity: ImportTask, entry: ChangeEntry<ImportTask>) {

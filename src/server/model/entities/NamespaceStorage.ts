@@ -49,7 +49,7 @@ export default class NamespaceStorage {
     bucket: string;
 
     @Column({ dataType: "Char", length: 200, nullable: true })
-    root: string;
+    folder: string;
 
     @Column({dataType:"Char", length: 200, nullable: true })
     endpoint: string;
@@ -62,6 +62,18 @@ export default class NamespaceStorage {
 
     @Column({ dataType: "Char", length: 400, nullable: true })
     encryptedSecretAccessKey: string;
+
+    @Column({ dataType: "Char", nullable: true})
+    host: string;
+
+    @Column({ dataType: "Int", nullable: true})
+    port: number;
+
+    @Column({ dataType: "Char", nullable: true})
+    username: string;
+
+    @Column({ dataType: "Char", nullable: true})
+    encryptedPassword: string;
 
     @Column({ dataType: "DateTime", nullable: true})
     lastSync: DateTime;
