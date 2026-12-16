@@ -1,4 +1,4 @@
-import Inject from "@entity-access/entity-access/dist/di/di.js";
+import Inject, { ServiceProvider } from "@entity-access/entity-access/dist/di/di.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Workflow, { UniqueActivity } from "@entity-access/entity-access/dist/workflows/Workflow.js";
 import WorkflowContext from "@entity-access/entity-access/dist/workflows/WorkflowContext.js";
@@ -54,7 +54,6 @@ export default class ImportActionWorkflow extends Workflow<number> {
         i,
         @Inject db?: KoshDbContext,
         @Inject sc?: StorageClientService,
-        @Inject bfs?: BucketFileService,
         @Inject tf?: DiskCacheService,
         @Inject tfs?: TempFileService
     ) {
@@ -118,6 +117,8 @@ export default class ImportActionWorkflow extends Workflow<number> {
                         using file = tfs.createTempFile(basename(path));
                         await c.download(path, file);
                         const files = await this.split(tf, file);
+                        using scope = ServiceProvider.createScope(this);
+                        const bfs = scope.resolve(BucketFileService);
                         await bfs.saveFile({
                             bucket: koshBucket,
                             files,
