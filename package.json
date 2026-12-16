@@ -40,6 +40,7 @@
     "pg-pool": "^3.10.1",
     "semver": "^7.7.2",
     "sns-validator": "^0.3.5",
+    "ssh2-sftp-client": "^13.0.1",
     "tough-cookie": "^6.0.2",
     "undici": "^8.12.3"
   },

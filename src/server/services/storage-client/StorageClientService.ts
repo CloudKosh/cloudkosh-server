@@ -6,10 +6,11 @@ import type StorageClient from "./StorageClient.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import AzureBlobStorageClient from "./AzureBlobStorageClient.js";
 import DiskStorageClient from "./DiskStorgeClient.js";
+import ScpStorageClient from "./ScpStorageClient.js";
 
 export interface IRemoteStorage {
-    sourceType?: "s3" | "azure-blobs" | "azure-blob" | "cloud-kosh-bucket" | "cloud-kosh-ns" | "disk";
-    type?: "s3" | "azure-blobs" | "azure-blob" | "cloud-kosh-bucket" | "cloud-kosh-ns" | "disk";
+    sourceType?: "s3" | "azure-blobs" | "azure-blob" | "cloud-kosh-bucket" | "cloud-kosh-ns" | "disk" | "scp";
+    type?: "s3" | "azure-blobs" | "azure-blob" | "cloud-kosh-bucket" | "cloud-kosh-ns" | "disk" | "scp";
     accessKeyID: string;
     encryptedSecretAccessKey: string;
     encryptedConnectionString?: string;
@@ -65,6 +66,11 @@ export default class StorageClientService {
 
             case "disk":
                 return new DiskStorageClient(bucket, root);
+            case "scp":
+                return new ScpStorageClient({
+                    host: endpoint,
+                    password: s
+                }, root);
 
         }
 
