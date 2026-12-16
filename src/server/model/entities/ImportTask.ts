@@ -81,6 +81,9 @@ export default class ImportTask {
     @Column({ dataType: "DateTime", default: () => Sql.date.now()})
     dateUpdated: DateTime;
 
+    @Column({ dataType: "Char", nullable: true})
+    lastError: string;
+
     @JsonProperty({})
     connectionString: string;
 

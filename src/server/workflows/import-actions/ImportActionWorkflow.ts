@@ -134,6 +134,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
                 await db.importTasks.withKeys({ taskID }).update({
                     status: "started",
                     sizeImported,
+                    lastError: null,
                     objectsImported,
                     nextToken: next,
                     dateUpdated: DateTime.now
@@ -146,8 +147,13 @@ export default class ImportActionWorkflow extends Workflow<number> {
             }
 
         } catch (error) {
+
+            const cause = error?.cause;
+            const lastError = `${cause?.stack ?? cause}\n${error?.stack ?? error}`;
+
             await db.importTasks.withKeys({ taskID }).update({
                 status: "failed",
+                lastError,
                 dateUpdated: DateTime.now
             });
             console.error(error);
@@ -157,6 +163,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
         await db.importTasks.withKeys({ taskID }).update({
             status: "completed",
             nextToken: null,
+            lastError: null,
             dateUpdated: DateTime.now
         });
 
