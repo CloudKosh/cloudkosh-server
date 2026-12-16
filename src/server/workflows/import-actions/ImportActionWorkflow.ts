@@ -107,7 +107,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
                         if(exists.etag) {
                             continue;
                         }
-                        await db.bucketFiles.withKeys({ bucketID: koshBucket.bucketID, path: filePath }).delete();
+                        await db.bucketFiles.withKeys({ bucketFileID: exists.bucketFileID }).delete();
                     }
 
                     // @ts-expect-error protected
