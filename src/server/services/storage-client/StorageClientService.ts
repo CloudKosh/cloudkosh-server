@@ -44,6 +44,9 @@ export default class StorageClientService {
 
                 const secretAccessKey = this.es.general.decrypt(encryptedSecretAccessKey);
 
+                // set default here...
+                region ??= "us-east-1";
+
                 const client = new S3Client({
                     endpoint,
                     region,

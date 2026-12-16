@@ -84,7 +84,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
             for(const { path, size } of objects ) {
 
                 let filePath = path;
-                if(namespace) {
+                if(namespace && !koshBucket) {
                     // pending...
                     const [bucketName, ... all] = path.split("/");
                     filePath = all.join("/");
@@ -95,7 +95,10 @@ export default class ImportActionWorkflow extends Workflow<number> {
                 }
 
                 // if exists.. skip...
-                const exists = await db.bucketFiles.withKeys({ bucketID: koshBucket.bucketID, path: filePath })
+                const exists = await db.bucketFiles.withKeys({
+                    bucketID: koshBucket.bucketID,
+                    path: filePath
+                })
                     .select();
 
                 if(exists) {
