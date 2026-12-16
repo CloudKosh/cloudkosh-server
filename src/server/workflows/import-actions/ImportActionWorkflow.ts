@@ -55,7 +55,8 @@ export default class ImportActionWorkflow extends Workflow<number> {
         @Inject db?: KoshDbContext,
         @Inject sc?: StorageClientService,
         @Inject bfs?: BucketFileService,
-        @Inject tf?: DiskCacheService
+        @Inject tf?: DiskCacheService,
+        @Inject tfs?: TempFileService
     ) {
         const id = this.input;
         const task = await db.importTasks
@@ -76,56 +77,56 @@ export default class ImportActionWorkflow extends Workflow<number> {
 
             const c = sc.create(task);
 
-            const { objects, next } = await c.list(nextToken); 
+            for(let i=0;i<100;i++) {
 
-            const tm = new TaskManager();
-            const tasks = [] as Promise<any>[];
+                const { objects, next } = await c.list(nextToken); 
 
-            // save all files...
-            for(const { path, size } of objects ) {
+                const tm = new TaskManager();
+                const tasks = [] as Promise<any>[];
 
-                let filePath = path;
-                if(namespace && !koshBucket) {
-                    // pending...
-                    const [bucketName, ... all] = path.split("/");
-                    filePath = all.join("/");
-                    // auto create bucket...
-                    koshBucket = await db.buckets.withKeys({ name: bucketName, namespaceID }).selectOrInsert();
-                } else if(!koshBucket) {
-                    throw new EntityAccessError("namespace must or bucket must be specified");
+                // save all files...
+                for(const { path, size } of objects ) {
+
+                    let filePath = path;
+                    if(namespace && !koshBucket) {
+                        // pending...
+                        const [bucketName, ... all] = path.split("/");
+                        filePath = all.join("/");
+                        // auto create bucket...
+                        koshBucket = await db.buckets.withKeys({ name: bucketName, namespaceID }).selectOrInsert();
+                    } else if(!koshBucket) {
+                        throw new EntityAccessError("namespace must or bucket must be specified");
+                    }
+
+                    // if exists.. skip...
+                    const exists = await db.bucketFiles.withKeys({
+                        bucketID: koshBucket.bucketID,
+                        path: filePath
+                    }).select();
+
+                    if(exists) {
+                        continue;
+                    }
+
+                    // @ts-expect-error protected
+                    tasks.push(tm.queueRun(async () => {
+
+                        console.log(`Importing ${path}`);
+                        total = Number(total) + 1;
+                        objectsImported = Number(objectsImported) + 1;
+                        sizeImported = Number(sizeImported) + Number(size);
+                        using file = tfs.createTempFile(basename(path));
+                        await c.download(path, file);
+                        const files = await this.split(tf, file);
+                        await bfs.saveFile({
+                            bucket: koshBucket,
+                            files,
+                            path: filePath,
+                            contentType: file.contentType
+                        });
+                    }));
+
                 }
-
-                // if exists.. skip...
-                const exists = await db.bucketFiles.withKeys({
-                    bucketID: koshBucket.bucketID,
-                    path: filePath
-                })
-                    .select();
-
-                if(exists) {
-                    return
-                }
-
-                const scope = ServiceProvider.createScope(this);
-                const tfs = scope.resolve(TempFileService);
-
-                // @ts-expect-error protected
-                tasks.push(tm.queueRun(async () => {
-
-                    console.log(`Importing ${path}`);
-                    total = Number(total) + 1;
-                    objectsImported = Number(objectsImported) + 1;
-                    sizeImported = Number(sizeImported) + Number(size);
-                    using file = tfs.createTempFile(basename(path));
-                    await c.download(path, file);
-                    const files = await this.split(tf, file);
-                    await bfs.saveFile({
-                        bucket: koshBucket,
-                        files,
-                        path: filePath,
-                        contentType: file.contentType
-                    });
-                }));
 
                 await Promise.all(tasks);
 
@@ -136,11 +137,13 @@ export default class ImportActionWorkflow extends Workflow<number> {
                     nextToken: next,
                     dateUpdated: DateTime.now
                 });
+
                 nextToken = next;
                 if(total > 10000) {
                     break;
                 }
             }
+
         } catch (error) {
             await db.importTasks.withKeys({ taskID }).update({
                 status: "failed",
