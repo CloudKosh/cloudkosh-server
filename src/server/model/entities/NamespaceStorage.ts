@@ -81,6 +81,9 @@ export default class NamespaceStorage {
     @JsonProperty({})
     secretAccessKey: string;
 
+    @JsonProperty({})
+    password: string;
+
     namespace: Namespace;
     storageContents: StorageContent[];
 
