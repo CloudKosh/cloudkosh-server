@@ -18,7 +18,10 @@ const scpPool = new NamedObjectPool<ScpUpload>((name) => new ObjectPool<ScpUploa
                 .replace(/\\n/g, '\n')   // Convert literal "\n" into real newlines
                 .replace(/\r\n/g, '\n')  // Convert Windows CRLF to Unix LF
                 .trim() + '\n'
-            );
+            , {
+                encoding: 'utf8',
+                mode: 0o600,
+            });
         }
         const client = new ScpUpload({
             host,
