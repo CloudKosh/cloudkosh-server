@@ -26,7 +26,7 @@ export default class StorageService {
 
     async save(content: NamespaceContent, file: LocalFile) {
 
-        const storage = await this.cacheService.getNamespaceStorage(content.namespaceID);
+        const storage = await this.cacheService.getNamespaceStorage(content.namespaceID, "write");
 
         using scope = ServiceProvider.createScope(this);
         const db = scope.resolve(KoshDbContext);

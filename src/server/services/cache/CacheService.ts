@@ -34,7 +34,18 @@ export default class CacheService implements ICacheContainer<CacheService>
     }
 
     @cacheFor()
-    async getNamespaceStorage(namespaceID: number, write = false) {
+    async getStorage(storageID: number) {
+        using scope = ServiceProvider.createScope(this);
+        const db = scope.resolve(KoshDbContext);
+        return await db.namespaceStorages
+            .where({ storageID },
+                (x, p) => x.storageID === p.storageID
+            ).firstOrFail(`No storage found for ${storageID}`);
+    }
+    
+
+    @cacheFor()
+    async getNamespaceStorage(namespaceID: number, mode: "read" | "write") {
         using scope = ServiceProvider.createScope(this);
         const db = scope.resolve(KoshDbContext);
         const q = db.namespaceStorages
@@ -42,7 +53,7 @@ export default class CacheService implements ICacheContainer<CacheService>
                 (x, p) => x.namespaceID === p.namespaceID
                 && x.namespace.isReady === true
             );
-        const storage = write
+        const storage = mode === "write"
             ? await q
                 .orderByDescending((x) => x.writePriority)
                 .first()
@@ -55,14 +66,5 @@ export default class CacheService implements ICacheContainer<CacheService>
         }
         return storage;
     }
-
-    @cacheFor()
-    async getStorage(storageID: number) {
-        using scope = ServiceProvider.createScope(this);
-        const db = scope.resolve(KoshDbContext);
-        return await db.namespaceStorages
-            .where({ storageID },
-                (x, p) => x.storageID === p.storageID
-            ).firstOrFail(`No storage found for ${storageID}`);
-    }    
+ 
 }

@@ -9,6 +9,7 @@ import Range from "../../../common/Range.js";
 import NamespaceContent from "../../model/entities/NamespaceContent.js";
 import { areFilesEqual } from "../../../common/files/FileApi.js";
 import DiskCacheService from "../cache/DiskCacheService.js";
+import CacheService from "../cache/CacheService.js";
 
 @RegisterSingleton
 export default class NamespaceContentService {
@@ -25,6 +26,9 @@ export default class NamespaceContentService {
     @Inject
     private diskCache: DiskCacheService;
 
+    @Inject
+    private cacheService: CacheService;
+
     async download(content: NamespaceContent) {
         const { namespaceID, sha256, keyPath } = content;
 
@@ -33,6 +37,8 @@ export default class NamespaceContentService {
         return await this.diskCache.getOrCreateAsync(path, async (lf) =>{
 
             const sha256Base24 = sha256.toString("base64url");
+
+            const storage = await this.cacheService.getNamespaceStorage(namespaceID, "read");
 
             // we should wait if someone is still saving the file for same content id
             await using _lock = await this.lockService.lock(`save-content-${namespaceID}-${sha256Base24}`);
@@ -44,7 +50,7 @@ export default class NamespaceContentService {
                 .where(content,
                     (x, p) => x.contentID === p.contentID && x.ready === true
                 )
-                .orderByDescending((x) => x.storage.readPriority)
+                .orderByDescending(storage, (x, p) => x.storageID === p.storageID)
                 .first();
 
             await this.storageService.downloadTo(storageContent.storageID, content.keyPath, lf);
