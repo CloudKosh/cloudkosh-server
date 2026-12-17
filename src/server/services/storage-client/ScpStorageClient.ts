@@ -6,6 +6,8 @@ import Client from "ssh2-sftp-client";
 import { dirname } from "node:path";
 
 const scpPool = new NamedObjectPool<Client>((name) => new ObjectPool<Client>({
+    maxSize: 4,
+    maxWait: 30000,
     async asyncFactory() {
         const { host, username, password, port } = JSON.parse(name);
         const client = new Client();
@@ -20,6 +22,8 @@ const scpPool = new NamedObjectPool<Client>((name) => new ObjectPool<Client>({
         po.on("end", clear);
     },
 }) as any);
+
+const chunkSize = 100*1024;
 export default class ScpStorageClient extends StorageClient {
 
     private name: string;
@@ -46,12 +50,12 @@ export default class ScpStorageClient extends StorageClient {
             await client.mkdir(parent, true);
         }
 
-        await client.fastPut(file.path, path);
+        await client.fastPut(file.path, path, { chunkSize });
     }
 
     protected async read(path: string, file: LocalFile) {
         await using client = await scpPool.acquire(this.name);
-        await client.fastGet(path, file.path);
+        await client.fastGet(path, file.path,  { chunkSize });
     }
 
     protected async deleteObject(path: string) {
