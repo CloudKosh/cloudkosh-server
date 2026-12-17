@@ -1,6 +1,6 @@
 # Version 1
 FROM node:26-alpine
-RUN apk add tini openssl 7zip
+RUN apk add tini openssl 7zip openssh-client sshpass
 
 ENV POSTGRES_PASSWORD=kosh123
 

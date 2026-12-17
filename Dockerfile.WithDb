@@ -1,5 +1,7 @@
 FROM ghcr.io/social-mail/postgres-with-backups:latest
 
+RUN apk add openssh-client sshpass
+
 ENV POSTGRES_PASSWORD=kosh123
 
 ENV CLOUD_KOSH_DB_DATABASE=cloudkosh
