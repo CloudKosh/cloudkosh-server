@@ -23,7 +23,7 @@ const scpPool = new NamedObjectPool<Client>((name) => new ObjectPool<Client>({
     },
 }) as any);
 
-const chunkSize = 100*1024;
+const chunkSize = 32*1024;
 export default class ScpStorageClient extends StorageClient {
 
     private name: string;
@@ -50,12 +50,12 @@ export default class ScpStorageClient extends StorageClient {
             await client.mkdir(parent, true);
         }
 
-        await client.fastPut(file.path, path, { chunkSize });
+        await client.fastPut(file.path, path, { concurrency: 2, chunkSize });
     }
 
     protected async read(path: string, file: LocalFile) {
         await using client = await scpPool.acquire(this.name);
-        await client.fastGet(path, file.path,  { chunkSize });
+        await client.fastGet(path, file.path,  { concurrency: 2, chunkSize });
     }
 
     protected async deleteObject(path: string) {
