@@ -64,6 +64,8 @@ export class ScpUpload {
       this.connectPromise = (async () => {
         await fs.rm(this.socketPath, { force: true });
 
+        await fs.chmod(this.opts.privateKeyPath, 0o600);
+
         const args = [
           '-M',
           '-N',
