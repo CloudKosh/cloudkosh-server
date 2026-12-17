@@ -2,28 +2,39 @@ import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import StorageClient, { IObjectList } from "./StorageClient.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import ObjectPool, { NamedObjectPool } from "@entity-access/entity-access/dist/common/ObjectPool.js";
-import Client from "ssh2-sftp-client";
-import { dirname } from "node:path";
+import { ScpUpload } from "./scp/ScpUpload.js";
+import { newID } from "../../../common/newID.js";
+import { writeFile } from "node:fs/promises";
 
-const scpPool = new NamedObjectPool<Client>((name) => new ObjectPool<Client>({
+const scpPool = new NamedObjectPool<ScpUpload>((name) => new ObjectPool<ScpUpload>({
     maxSize: 4,
     maxWait: 30000,
     async asyncFactory() {
-        const { host, username, password, port } = JSON.parse(name);
-        const client = new Client();
-        await client.connect({ host, username, password, port })
+        const { host, username, password, port, privateKey } = JSON.parse(name);
+        let privateKeyPath = void 0;
+        if(privateKey) {
+            privateKeyPath = "/tmp/" + newID() + ".key";
+            await writeFile(privateKeyPath, privateKey);
+        }
+        const client = new ScpUpload({
+            host,
+            username,
+            password,
+            port,
+            privateKeyPath
+        });
+        await client.connect();
         return client;
     },
     destroy(item) {
-        return item.end();
+        return item.close();
     },
     subscribeForRemoval(po, clear) {
-        po.on("error", clear);
-        po.on("end", clear);
+        // po.on("error", clear);
+        // po.on("end", clear);
     },
 }) as any);
 
-const chunkSize = 32*1024;
 export default class ScpStorageClient extends StorageClient {
 
     private name: string;
@@ -43,19 +54,12 @@ export default class ScpStorageClient extends StorageClient {
         }
         await using client = await scpPool.acquire(this.name);
 
-        const parent = dirname(path);
-
-        const exists = await client.exists(parent);
-        if(!exists) {
-            await client.mkdir(parent, true);
-        }
-
-        await client.fastPut(file.path, path, { concurrency: 2, chunkSize });
+        await client.upload(file.path, path);
     }
 
     protected async read(path: string, file: LocalFile) {
         await using client = await scpPool.acquire(this.name);
-        await client.fastGet(path, file.path,  { concurrency: 2, chunkSize });
+        await client.download(path, file.path);
     }
 
     protected async deleteObject(path: string) {
