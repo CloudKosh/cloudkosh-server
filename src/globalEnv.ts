@@ -25,6 +25,12 @@ if (/^\d+$/.test(port)) {
     port = Number(port) as any;
 }
 
+const uiPackageName = process.env.CLOUD_KOSH_UI_PACKAGE ?? "@cloudkosh/cloudkosh-ui"
+
+const pkg = readFileSync( fileURLToPath(import.meta.resolve(`${uiPackageName}/package.json`)), "utf-8");
+const { uiVersion } = JSON.parse(pkg);
+
+
 export const globalEnv = {
     host: process.env.APP_HOST,
     port,
@@ -63,6 +69,14 @@ export const globalEnv = {
     cacheDir: join(process.env.CLOUD_KOSH_CACHE_PATH || "/cache", serverID),
 
     cookieName: process.env.CLOUD_KOSH_COOKIE_NAME || ".ck1",
+
+
+    ui: {
+        package: uiPackageName,
+        version: uiVersion,
+        cdn: `https://${process.env.CLOUD_KOSH_UI_CDN ?? "cdn.jsdelivr.net"}`,
+        view: process.env.CLOUD_KOSH_UI_VIEW ?? "dist/App"
+    },
 
     startTime: Date.now(),
 };
