@@ -38,7 +38,9 @@ export default class StorageService {
         db: KoshDbContext,
         content: NamespaceContent,
         storage: NamespaceStorage,
-        file: LocalFile) {
+        file: LocalFile,
+        updateNamespaceStats = true
+    ) {
 
         const { storageID } = storage;
         const { contentID } = content;
@@ -59,8 +61,6 @@ export default class StorageService {
          */
 
         const size = file.contentSize;
-        await db.namespaces.where(content, (x, p) => x.id === p.namespaceID)
-                .update({ size }, (x, p) => ({ size: x.size + Sql.cast.asBigInt(p.size)}));
 
         const client = this.sc.create(storage);
 
@@ -71,6 +71,24 @@ export default class StorageService {
             .updateOrInsert({
                 ready: true
         });
+
+        if(updateNamespaceStats) {
+            await db.namespaces.where(content, (x, p) => x.id === p.namespaceID)
+                .update({ size }, (x, p) => ({
+                    size: x.size + Sql.cast.asBigInt(p.size),
+                    blocks: x.blocks + 1
+                }));
+        }
+
+        await db.namespaceStorages.where(storage, (x, p) =>
+                x.namespaceID === p.namespaceID
+                && x.storageID === p.storageID
+            )
+            .update({ size }, (x, p) => ({
+                size: x.size + Sql.cast.asBigInt(p.size),
+                blocks: x.blocks + 1
+            }));
+
 
     }
 

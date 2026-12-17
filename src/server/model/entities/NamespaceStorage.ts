@@ -78,6 +78,12 @@ export default class NamespaceStorage {
     @Column({ dataType: "DateTime", nullable: true})
     lastSync: DateTime;
 
+    @Column({ dataType: "BigInt", default: () => 0 })
+    blocks: number;
+
+    @Column({ dataType: "BigInt", default: () => 0 })
+    size: number;
+
     @JsonProperty({})
     secretAccessKey: string;
 

@@ -42,6 +42,9 @@ export default class Namespace {
     @Column({ dataType: "Boolean", default: () => false })
     isReady: boolean;
 
+    @Column({ dataType: "BigInt", default: () => 0 })
+    blocks: number;
+
     @Column({ dataType: "BigInt", default: () => 0})
     size: number;
 

@@ -102,7 +102,7 @@ export default class ReplicationWorkflow extends Workflow<number> {
                 const localFile = await sc.download(content);
 
                 // save again..
-                await sc.saveTo(db, content, storage, localFile);
+                await sc.saveTo(db, content, storage, localFile, false);
             }
 
             db.changeSet.clear();
