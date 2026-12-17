@@ -4,7 +4,7 @@ import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAc
 import ObjectPool, { NamedObjectPool } from "@entity-access/entity-access/dist/common/ObjectPool.js";
 import { ScpUpload } from "./scp/ScpUpload.js";
 import { newID } from "../../../common/newID.js";
-import { writeFile } from "node:fs/promises";
+import { unlink, writeFile } from "node:fs/promises";
 
 const scpPool = new NamedObjectPool<ScpUpload>((name) => new ObjectPool<ScpUpload>({
     maxSize: 4,
@@ -23,11 +23,12 @@ const scpPool = new NamedObjectPool<ScpUpload>((name) => new ObjectPool<ScpUploa
             port,
             privateKeyPath
         });
+        client[Symbol.asyncDispose] = () => privateKeyPath ? unlink(privateKeyPath) : void 0;
         await client.connect();
         return client;
     },
-    destroy(item) {
-        return item.close();
+    async destroy(item) {
+        await item[Symbol.asyncDispose]();
     },
     subscribeForRemoval(po, clear) {
         // po.on("error", clear);
