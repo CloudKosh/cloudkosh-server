@@ -6,6 +6,7 @@ import Range from "../../../common/Range.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import StorageService from "../../services/namespace/StorageService.js";
+import CacheService from "../../services/cache/CacheService.js";
 
 export default class ReplicationWorkflow extends Workflow<number> {
 
@@ -65,12 +66,13 @@ export default class ReplicationWorkflow extends Workflow<number> {
     async replicate(
         start,
         @Inject db?: KoshDbContext,
-        @Inject sc?: StorageService
+        @Inject sc?: StorageService,
+        @Inject cs?: CacheService
     ) {
 
         const storageID = this.input;
 
-        const storage = await db.namespaceStorages.withKeys({ storageID }).select();
+        const storage = await cs.getStorage(storageID);
         const { namespaceID, lastSync } = storage;
 
         for(const _n of Range.range(0,100)) {

@@ -2,6 +2,7 @@ import { RegisterSingleton, ServiceProvider } from "@entity-access/entity-access
 import { cacheFor, ICacheContainer, ObjectCache } from "../../../common/cacheFor.js";
 import KoshDbContext from "../../model/KoshDbContext.js";
 import TimedCache from "@entity-access/entity-access/dist/common/cache/TimedCache.js";
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
 @RegisterSingleton
 export default class CacheService implements ICacheContainer<CacheService>
@@ -31,4 +32,37 @@ export default class CacheService implements ICacheContainer<CacheService>
             x.name === p.ns
         ).firstOrFail();
     }
+
+    @cacheFor()
+    async getNamespaceStorage(namespaceID: number, write = false) {
+        using scope = ServiceProvider.createScope(this);
+        const db = scope.resolve(KoshDbContext);
+        const q = db.namespaceStorages
+            .where({ namespaceID },
+                (x, p) => x.namespaceID === p.namespaceID
+                && x.namespace.isReady === true
+            );
+        const storage = write
+            ? await q
+                .orderByDescending((x) => x.writePriority)
+                .first()
+            : await q
+                .orderByDescending((x) => x.readPriority)
+                .first();
+
+        if(!storage) {
+            throw new EntityAccessError("No storage defined for namespace");
+        }
+        return storage;
+    }
+
+    @cacheFor()
+    async getStorage(storageID: number) {
+        using scope = ServiceProvider.createScope(this);
+        const db = scope.resolve(KoshDbContext);
+        return await db.namespaceStorages
+            .where({ storageID },
+                (x, p) => x.storageID === p.storageID
+            ).firstOrFail(`No storage found for ${storageID}`);
+    }    
 }

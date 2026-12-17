@@ -1,5 +1,4 @@
 import Inject, { RegisterSingleton, ServiceProvider } from "@entity-access/entity-access/dist/di/di.js";
-import StorageContent from "../../model/entities/StorageContent.js";
 import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import DiskCacheService from "../cache/DiskCacheService.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
@@ -9,6 +8,7 @@ import DbLockService from "../db-lock/DbLockService.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import StorageClient from "../storage-client/StorageClientService.js";
 import NamespaceStorage from "../../model/entities/NamespaceStorage.js";
+import CacheService from "../cache/CacheService.js";
 
 @RegisterSingleton
 export default class StorageService {
@@ -21,18 +21,15 @@ export default class StorageService {
 
     @Inject sc: StorageClient;
 
+    @Inject
+    private cacheService: CacheService;
+
     async save(content: NamespaceContent, file: LocalFile) {
+
+        const storage = await this.cacheService.getNamespaceStorage(content.namespaceID);
 
         using scope = ServiceProvider.createScope(this);
         const db = scope.resolve(KoshDbContext);
-
-        const storage = await db.namespaceStorages
-            .where(content,
-                (x, p) => x.namespaceID === p.namespaceID
-                && x.namespace.isReady === true
-            )
-            .orderByDescending((x) => x.writePriority)
-            .first();
 
         await this.saveTo(db, content, storage, file);
     }
@@ -93,22 +90,21 @@ export default class StorageService {
                             && x.ready === true
                         )
                     .orderByDescending((x) => x.storage.readPriority)
-                    .include((x) => x.storage)
                     .first();
 
                 if(!sc) {
                     throw new EntityAccessError("no content stored");
                 }
 
-                await this.downloadTo(sc, keyPath, lf);
+                await this.downloadTo(sc.storageID, keyPath, lf);
             });
 
         return await this.diskCache.link(cached, "file.dat", "application/octet-stream");
     }
 
-    async downloadTo( sc: StorageContent, keyPath: string, lf: LocalFile ) {
+    async downloadTo( storageID: number, keyPath: string, lf: LocalFile ) {
 
-        const { storage } = sc;
+        const storage = await this.cacheService.getStorage(storageID);
 
         const client = this.sc.create(storage);
 
