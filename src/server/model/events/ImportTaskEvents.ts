@@ -56,6 +56,24 @@ export default class ImportTaskEvents extends AuthenticatedEvents<ImportTask> {
         }
     }
 
+    beforeUpdate(entity: ImportTask, entry: ChangeEntry<ImportTask>): void | Promise<void> {
+        if(entity.connectionString) {
+            entity.encryptedConnectionString = this.es.general.encrypt(entity.connectionString);
+        }
+
+        if(entity.secretAccessKey) {
+            entity.encryptedSecretAccessKey = this.es.general.encrypt(entity.secretAccessKey);
+        }
+
+        if(entity.password) {
+            entity.encryptedPassword = this.es.general.encrypt(entity.password);
+        }
+
+        if(entity.privateKey) {
+            entity.encryptedPrivateKey = this.es.general.encrypt(entity.privateKey);
+        }
+    }
+
     async afterInsert(entity: ImportTask, entry: ChangeEntry<ImportTask>) {
         await ImportActionWorkflow.queue(this.wc, entity.taskID);
     }
