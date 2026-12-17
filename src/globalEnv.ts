@@ -28,7 +28,7 @@ if (/^\d+$/.test(port)) {
 const uiPackageName = process.env.CLOUD_KOSH_UI_PACKAGE ?? "@cloudkosh/cloudkosh-ui"
 
 const pkg = readFileSync( fileURLToPath(import.meta.resolve(`${uiPackageName}/package.json`)), "utf-8");
-const { uiVersion } = JSON.parse(pkg);
+const { version: uiVersion } = JSON.parse(pkg);
 
 
 export const globalEnv = {
