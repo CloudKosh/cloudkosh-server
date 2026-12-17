@@ -74,7 +74,7 @@ export const globalEnv = {
     ui: {
         package: uiPackageName,
         version: uiVersion,
-        cdn: `https://${process.env.CLOUD_KOSH_UI_CDN ?? "cdn.jsdelivr.net"}`,
+        cdn: process.env.CLOUD_KOSH_UI_CDN ?? "cdn.jsdelivr.net",
         view: process.env.CLOUD_KOSH_UI_VIEW ?? "dist/App"
     },
 
