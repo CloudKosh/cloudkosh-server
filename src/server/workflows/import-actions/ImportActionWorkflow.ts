@@ -97,6 +97,11 @@ export default class ImportActionWorkflow extends Workflow<number> {
                         throw new EntityAccessError("namespace must or bucket must be specified");
                     }
 
+                    if(size === 0) {
+                        // we will ignore this...
+                        continue;
+                    }
+
                     // if exists.. skip...
                     const exists = await db.bucketFiles.withKeys({
                         bucketID: koshBucket.bucketID,

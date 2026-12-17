@@ -2,6 +2,7 @@ import Inject, { RegisterSingleton } from "@entity-access/entity-access/dist/di/
 import DiskCacheService from "../cache/DiskCacheService.js";
 import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import { randomUUID } from "node:crypto";
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
 export const maxFileSize = 256*1024*1024;
 
@@ -13,7 +14,7 @@ export default class FileOrganizerService {
     async reorganize(files: LocalFile[]): Promise<LocalFile[]> {
         const nonEmptyFiles = files.filter((f) => f.contentSize > 0);
         if (nonEmptyFiles.length === 0) {
-            return [];
+            throw new EntityAccessError(`Cannot reorganize files with no content`);
         }
 
         const isAlreadyValid = nonEmptyFiles.every((x, i) =>
