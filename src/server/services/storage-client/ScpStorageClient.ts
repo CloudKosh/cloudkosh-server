@@ -14,7 +14,11 @@ const scpPool = new NamedObjectPool<ScpUpload>((name) => new ObjectPool<ScpUploa
         let privateKeyPath = void 0;
         if(privateKey) {
             privateKeyPath = "/tmp/" + newID() + ".key";
-            await writeFile(privateKeyPath, privateKey);
+            await writeFile(privateKeyPath, privateKey
+                .replace(/\\n/g, '\n')   // Convert literal "\n" into real newlines
+                .replace(/\r\n/g, '\n')  // Convert Windows CRLF to Unix LF
+                .trim() + '\n'
+            );
         }
         const client = new ScpUpload({
             host,
