@@ -85,6 +85,13 @@ export default class NamespaceContentService {
                 // there may be collision or failed upload
             }
 
+            /**
+             * Why we are not using transaction here?
+             *
+             * 1. It can take longer to save file on remote cloud storage.
+             * 2. Though rare, we don't want to stress postgres, larger timed transactions often lead to deadlocks.
+             * 3. The logic is already running inside a db-lock, so chances of duplication is rare.
+             */
             
             let keyPath = "";
 

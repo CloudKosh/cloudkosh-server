@@ -52,7 +52,11 @@ export default class StorageService {
             return;
         }
 
-        await using tx = await db.connection.createTransaction();
+        /**
+         * Since this is running inside a db-lock, we will not stress
+         * postgres with longer transaction time as saving this in remote
+         * storage can take longer.
+         */
 
         const size = file.contentSize;
         await db.namespaces.where(content, (x, p) => x.id === p.namespaceID)
@@ -68,7 +72,6 @@ export default class StorageService {
                 ready: true
         });
 
-        await tx.commit();
     }
 
     async download({ namespaceID, contentID, keyPath }: Partial<NamespaceContent>) {
