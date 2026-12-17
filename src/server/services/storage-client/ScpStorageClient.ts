@@ -3,6 +3,7 @@ import StorageClient, { IObjectList } from "./StorageClient.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 import ObjectPool, { NamedObjectPool } from "@entity-access/entity-access/dist/common/ObjectPool.js";
 import Client from "ssh2-sftp-client";
+import { dirname } from "node:path";
 
 const scpPool = new NamedObjectPool<Client>((name) => new ObjectPool<Client>({
     async asyncFactory() {
@@ -36,19 +37,26 @@ export default class ScpStorageClient extends StorageClient {
         if(!file.exists){
             throw new EntityAccessError(`Source file ${file.path} does not exist`)
         }
-
         await using client = await scpPool.acquire(this.name);
-        await client.fastPut(file.path, `/home/${this.config.username}/${path}`)
+
+        const parent = dirname(path);
+
+        const exists = await client.exists(parent);
+        if(!exists) {
+            await client.mkdir(parent, true);
+        }
+
+        await client.fastPut(file.path, path);
     }
 
     protected async read(path: string, file: LocalFile) {
         await using client = await scpPool.acquire(this.name);
-        await client.fastGet(`/home/${this.config.username}/${path}`, file.path);
+        await client.fastGet(path, file.path);
     }
 
     protected async deleteObject(path: string) {
         await using client = await scpPool.acquire(this.name);
-        await client.delete(`/home/${this.config.username}/${path}`, true);
+        await client.delete(path, true);
     }
 
     protected listObjects(prefix: string, nextToken: string): Promise<IObjectList> {
