@@ -24,6 +24,7 @@ export interface IRemoteStorage {
     port?: number;
     username?: string;
     encryptedPassword?: string;
+    encryptedPrivateKey?: string;
 }
 
 @RegisterSingleton
@@ -46,6 +47,7 @@ export default class StorageClientService {
         port = void 0,
         username = void 0,
         encryptedPassword = void 0,
+        encryptedPrivateKey = void 0,
     }: IRemoteStorage) {
 
         switch(type) {
@@ -78,7 +80,8 @@ export default class StorageClientService {
             case "scp":
                 return new ScpStorageClient({
                     host,
-                    password: this.es.general.decrypt(encryptedPassword),
+                    password: encryptedPassword ? this.es.general.decrypt(encryptedPassword) : void 0,
+                    privateKey: encryptedPrivateKey ? this.es.general.decrypt(encryptedPrivateKey) : void 0, 
                     username,
                     port
                 }, folder);

@@ -50,6 +50,10 @@ export default class ImportTaskEvents extends AuthenticatedEvents<ImportTask> {
         if(entity.password) {
             entity.encryptedPassword = this.es.general.encrypt(entity.password);
         }
+
+        if(entity.privateKey) {
+            entity.encryptedPrivateKey = this.es.general.encrypt(entity.privateKey);
+        }
     }
 
     async afterInsert(entity: ImportTask, entry: ChangeEntry<ImportTask>) {

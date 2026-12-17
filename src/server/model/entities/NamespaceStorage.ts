@@ -75,6 +75,9 @@ export default class NamespaceStorage {
     @Column({ dataType: "Char", nullable: true})
     encryptedPassword: string;
 
+    @Column({ dataType: "Char", nullable: true})
+    encryptedPrivateKey: string;
+
     @Column({ dataType: "DateTime", nullable: true})
     lastSync: DateTime;
 
@@ -89,6 +92,9 @@ export default class NamespaceStorage {
 
     @JsonProperty({})
     password: string;
+
+    @JsonProperty({})
+    privateKey: string;
 
     namespace: Namespace;
     storageContents: StorageContent[];

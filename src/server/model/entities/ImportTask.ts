@@ -52,6 +52,9 @@ export default class ImportTask {
     encryptedConnectionString: string;
 
     @Column({ dataType: "Char", nullable: true})
+    encryptedPrivateKey: string;
+
+    @Column({ dataType: "Char", nullable: true})
     bucket: string;
 
     @Column({ dataType: "Char", nullable: true})
@@ -105,6 +108,9 @@ export default class ImportTask {
 
     @JsonProperty({})
     password: string;
+
+    @JsonProperty({})
+    privateKey: string;
 
     destNamespace: Namespace;
     destBucket: Bucket;

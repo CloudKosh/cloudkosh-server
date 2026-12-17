@@ -47,6 +47,9 @@ export default class NamespaceStorageEvents extends AuthenticatedEvents<Namespac
         if(entity.password) {
             entity.encryptedPassword = this.es.general.encrypt(entity.password);
         }
+        if(entity.privateKey) {
+            entity.encryptedPrivateKey = this.es.general.encrypt(entity.privateKey);
+        }
     }
 
     async afterInsert(entity: NamespaceStorage, entry: ChangeEntry<NamespaceStorage>) {

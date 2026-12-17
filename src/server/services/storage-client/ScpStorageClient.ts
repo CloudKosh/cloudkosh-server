@@ -41,7 +41,7 @@ export default class ScpStorageClient extends StorageClient {
     private name: string;
 
     constructor(
-        private readonly config: { port?: number, host: string, username: string, password:string },
+        private readonly config: { port?: number, host: string, username: string, password:string, privateKey: string },
         root
     ) {
         config.port ??= 22;
