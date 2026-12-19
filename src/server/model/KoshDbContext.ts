@@ -15,6 +15,8 @@ import LoginSession from "./entities/LoginSession.js";
 import NamespaceUser from "./entities/NamespaceUser.js";
 import ImportTask from "./entities/ImportTask.js";
 import RateLimitToken from "./entities/RateLimitToken.js";
+import LogItem from "./entities/LogItem.js";
+import MetricItem from "./entities/MetricItem.js";
 
 export default class KoshDbContext extends AppDbContext {
 
@@ -37,6 +39,10 @@ export default class KoshDbContext extends AppDbContext {
     public importTasks = this.model.register(ImportTask);
 
     public namespaces = this.model.register(Namespace);
+
+    public logItems = this.model.register(LogItem);
+
+    public metricItems = this.model.register(MetricItem);
 
     public namespaceContents = this.model.register(NamespaceContent);
 

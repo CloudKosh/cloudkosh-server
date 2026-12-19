@@ -6,7 +6,11 @@ export default class LoggerService {
 
     @Inject db?: KoshDbContext;
 
-    async saveMetrics() {
+    async saveMetrics(serverID, hostName, serverGroup, body) {
+        
+    }
+
+    async saveLog(serverID, hostName, serverGroup, body) {
         
     }
 

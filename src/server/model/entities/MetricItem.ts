@@ -9,6 +9,9 @@ export default class MetricItem {
     @Column({ dataType: "BigInt", key: true, generated: "identity"})
     metricItemID: number;
 
+    @Column({ dataType: "BigInt" })
+    namespaceID: number;
+    
     @Column({ dataType:"Char", length: 200, nullable: true })
     serverID: string;
 

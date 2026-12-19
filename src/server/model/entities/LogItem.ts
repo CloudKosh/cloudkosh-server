@@ -9,6 +9,9 @@ export default class LogItem {
     @Column({ dataType: "BigInt", key: true, generated: "identity"})
     logItemID: number;
 
+    @Column({ dataType: "BigInt" })
+    namespaceID: number;
+
     @Column({ dataType:"Char", length: 200, nullable: true })
     serverID: string;
 
