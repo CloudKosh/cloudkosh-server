@@ -57,7 +57,7 @@ export default class MetricItem {
     @Column({ dataType:"Float", nullable: true })
     cpu: number;
 
-    @Column({ dataType:"BigInt", nullable: true })
+    @Column({ dataType:"Float", nullable: true })
     memory: number;
 
     @Column({ dataType: "Double", nullable: true })
