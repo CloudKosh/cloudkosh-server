@@ -1,7 +1,9 @@
 import Column from "@entity-access/entity-access/dist/decorators/Column.js";
+import { RelateTo } from "@entity-access/entity-access/dist/decorators/Relate.js";
 import Table from "@entity-access/entity-access/dist/decorators/Table.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
+import Namespace from "./Namespace.js";
 
 @Table("MetricItems")
 export default class MetricItem {
@@ -10,6 +12,10 @@ export default class MetricItem {
     metricItemID: number;
 
     @Column({ dataType: "BigInt" })
+    @RelateTo(Namespace, {
+        property: (x) => x.namespace,
+        inverseProperty: (x) => x.metricItems
+    })
     namespaceID: number;
     
     @Column({ dataType:"Char", length: 200, nullable: true })
@@ -53,4 +59,6 @@ export default class MetricItem {
 
     @Column({ dataType:"BigInt", nullable: true })
     memory: number;
+
+    namespace: Namespace;
 }

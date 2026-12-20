@@ -54,6 +54,28 @@ export default class extends Page {
             storage,
             time
         });
+
+        await this.db.serverMetrics.withKeys({
+            namespaceID,
+            serverHost: hostName ?? serverID,
+        }).updateOrInsert({
+            cpu,
+            memory,
+            status
+        })
+
+        if(container) {
+            await this.db.containerMetrics.withKeys({
+                namespaceID,
+                container,
+                serverHost: hostName ?? serverID,
+            }).updateOrInsert({
+                cpu,
+                memory,
+                status
+            })
+        }
+
         return this.json({ success: true });
     }
 }

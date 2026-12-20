@@ -21,6 +21,14 @@ import LoginSession from "./entities/LoginSession.js";
 import LoginSessionEvents from "./events/LoginSessionEvents.js";
 import ImportTask from "./entities/ImportTask.js";
 import ImportTaskEvents from "./events/ImportTaskEvents.js";
+import LogItem from "./entities/LogItem.js";
+import LogItemEvents from "./events/LogItemEvents.js";
+import MetricItem from "./entities/MetricItem.js";
+import MetricItemEvents from "./events/MetricItemEvents.js";
+import ServerMetric from "./entities/ServerMetric.js";
+import ServerMetricEvents from "./events/ServerMetricEvents.js";
+import ContainerMetric from "./entities/ContainerMetric.js";
+import ContainerMetricEvents from "./events/ContainerMetricEvents.js";
 
 export default class KoshDbContextEvents extends ContextEvents {
 
@@ -33,6 +41,12 @@ export default class KoshDbContextEvents extends ContextEvents {
         this.register(FileBlock, FileBlockEvents);
         this.register(LoginSession, LoginSessionEvents);
         this.register(ImportTask, ImportTaskEvents);
+
+        this.register(LogItem, LogItemEvents);
+        this.register(MetricItem, MetricItemEvents);
+        this.register(ServerMetric, ServerMetricEvents);
+        this.register(ContainerMetric, ContainerMetricEvents);
+
         this.register(Namespace, NamespaceEvents);
         this.register(NamespaceContent, NamespaceContentEvents);
         this.register(NamespaceStorage, NamespaceStorageEvents);

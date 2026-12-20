@@ -17,6 +17,8 @@ import ImportTask from "./entities/ImportTask.js";
 import RateLimitToken from "./entities/RateLimitToken.js";
 import LogItem from "./entities/LogItem.js";
 import MetricItem from "./entities/MetricItem.js";
+import ServerMetric from "./entities/ServerMetric.js";
+import ContainerMetric from "./entities/ContainerMetric.js";
 
 export default class KoshDbContext extends AppDbContext {
 
@@ -43,6 +45,10 @@ export default class KoshDbContext extends AppDbContext {
     public logItems = this.model.register(LogItem);
 
     public metricItems = this.model.register(MetricItem);
+
+    public serverMetrics = this.model.register(ServerMetric);
+
+    public containerMetrics = this.model.register(ContainerMetric);
 
     public namespaceContents = this.model.register(NamespaceContent);
 
