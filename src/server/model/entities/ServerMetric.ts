@@ -4,6 +4,7 @@ import Table from "@entity-access/entity-access/dist/decorators/Table.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Namespace from "./Namespace.js";
+import type ContainerMetric from "./ContainerMetric.js";
 
 @Table("ServerMetrics")
 export default class ServerMetric {
@@ -31,4 +32,5 @@ export default class ServerMetric {
     dateUpdated: DateTime;
 
     namespace: Namespace;
+    containers: ContainerMetric[];
 }

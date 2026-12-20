@@ -4,6 +4,8 @@ import Table from "@entity-access/entity-access/dist/decorators/Table.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Namespace from "./Namespace.js";
+import ServerMetric from "./ServerMetric.js";
+import MultiForeignKeys from "@entity-access/entity-access/dist/decorators/ForeignKey.js";
 
 @Table("ContainerMetrics")
 export default class ContainerMetric {
@@ -34,4 +36,14 @@ export default class ContainerMetric {
     dateUpdated: DateTime;
 
     namespace: Namespace;
+
+    @MultiForeignKeys(ServerMetric, {
+        foreignKeys: [
+            { foreignKey: (x) => x.namespaceID, key: (x) => x.namespaceID},
+            { foreignKey: (x) => x.serverHost, key: (x) => x.serverHost}
+        ],
+        inverseProperty: (x) => x.containers
+    })
+    mailboxContact: ServerMetric;
+
 }
