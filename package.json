@@ -1,6 +1,6 @@
 {
   "name": "@cloud-kosh/cloud-kosh-server",
-  "version": "1.0.91",
+  "version": "1.0.92",
   "description": "## Phase 1",
   "main": "index.js",
   "type": "module",
