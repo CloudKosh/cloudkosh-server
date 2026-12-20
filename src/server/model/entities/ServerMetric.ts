@@ -28,6 +28,12 @@ export default class ServerMetric {
     @Column({ dataType: "Double", nullable: true })
     memory: number;
 
+    @Column({ dataType: "Double", nullable: true })
+    memoryUsed: number;
+
+    @Column({ dataType: "Double", nullable: true })
+    memoryLimit: number;
+
     @Column({ dataType: "DateTime", default: () => Sql.date.now()})
     dateUpdated: DateTime;
 

@@ -3,6 +3,7 @@ import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 import { Prepare } from "@entity-access/server-pages/dist/decorators/Prepare.js";
 import Page from "@entity-access/server-pages/dist/Page.js";
 import KoshDbContext from "../../../../../../server/model/KoshDbContext.js";
+import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 
 @Prepare.authorize
 @Prepare.parseJsonBody
@@ -34,6 +35,8 @@ export default class extends Page {
             cpu,
             memory,
             nCpu,
+            memoryUsed,
+            memoryLimit,
             state,
             storage
         } = this.body;
@@ -47,6 +50,8 @@ export default class extends Page {
             containerID,
             cpu,
             memory,
+            memoryUsed,
+            memoryLimit,
             nCpu,
             serverIP: this.request.remoteIPAddress,
             state,
@@ -55,12 +60,17 @@ export default class extends Page {
             time
         });
 
+        const dateUpdated = DateTime.now;
+
         await this.db.serverMetrics.withKeys({
             namespaceID,
             serverHost: hostName ?? serverID,
         }).updateOrInsert({
             cpu,
             memory,
+            memoryUsed,
+            memoryLimit,
+            dateUpdated,
             status
         })
 
@@ -72,6 +82,9 @@ export default class extends Page {
             }).updateOrInsert({
                 cpu,
                 memory,
+                memoryUsed,
+                memoryLimit,
+                dateUpdated,
                 status
             })
         }

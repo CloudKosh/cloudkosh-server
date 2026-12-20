@@ -60,5 +60,11 @@ export default class MetricItem {
     @Column({ dataType:"BigInt", nullable: true })
     memory: number;
 
+    @Column({ dataType: "Double", nullable: true })
+    memoryUsed: number;
+
+    @Column({ dataType: "Double", nullable: true })
+    memoryLimit: number;
+    
     namespace: Namespace;
 }
