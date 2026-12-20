@@ -61,7 +61,7 @@ export default class BucketFileService {
             // download from remote..
             const importTask = await this.cacheService.getImportTask(bucketID);
             if(!importTask) {
-                throw new EntityAccessError("File not found", 404);
+                return null;
             }
             const bucket = await this.cacheService.getBucketByID(bucketID);
             const client = this.scs.create(importTask);
