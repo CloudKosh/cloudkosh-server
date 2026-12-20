@@ -44,7 +44,7 @@ export default class CloudKoshAuthService extends AuthorizationService {
         if (authorization) {
             const at = Buffer.from(authorization.split(" ").at(-1), "base64").toString("utf-8");
             // console.log(`authorization - ${authorization} - ${at}`)
-            await this.authorizeAccessToken(at.split("1").at(-1), ip, user);
+            await this.authorizeAccessToken(at.split("-").at(-1), ip, user);
         }
         return await super.authorizeRequest(user, p);
     }
