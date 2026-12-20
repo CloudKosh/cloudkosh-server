@@ -44,6 +44,6 @@ export default class ContainerMetric {
         ],
         inverseProperty: (x) => x.containers
     })
-    mailboxContact: ServerMetric;
+    server: ServerMetric;
 
 }
