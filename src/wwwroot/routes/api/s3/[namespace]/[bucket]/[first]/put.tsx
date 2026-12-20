@@ -1,7 +1,5 @@
-import Inject from "@entity-access/entity-access/dist/di/di.js";
 import BucketObjectPage from "../../../../../../../server/services/end-point/BucketObjectPage.js";
 import { StatusResult } from "@entity-access/server-pages/dist/Content.js";
-import BucketFileService from "../../../../../../../server/services/files/BucketFileService.js";
 import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 import { Header } from "@entity-access/server-pages/dist/core/Header.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
@@ -20,8 +18,6 @@ import { createWriteStream } from "node:fs";
  */
 
 export default class extends BucketObjectPage {
-
-    @Inject bfs?: BucketFileService;
 
     @Query.asNumber("partNumber")
     partNumber;
