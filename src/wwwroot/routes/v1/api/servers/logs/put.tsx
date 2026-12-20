@@ -89,6 +89,7 @@ export default class extends Page {
                 serverID,
                 namespaceID,
                 hostName,
+                lines: line,
                 serverIP: this.request.remoteIPAddress,
             };
         }
