@@ -3,6 +3,8 @@ import { Query } from "@entity-access/server-pages/dist/core/Query.js";
 import { Prepare } from "@entity-access/server-pages/dist/decorators/Prepare.js";
 import Page from "@entity-access/server-pages/dist/Page.js";
 import KoshDbContext from "../../../../../../server/model/KoshDbContext.js";
+import LogItem from "../../../../../../server/model/entities/LogItem.js";
+import ServerLogger from "@entity-access/server-pages/dist/core/ServerLogger.js";
 
 @Prepare.authorize
 @Prepare.parseJsonBody
@@ -25,51 +27,98 @@ export default class extends Page {
 
     async run() {
 
-        const { serverGroup, serverID, namespaceID, hostName } = this;
 
-        const { 
-            appName,
-            appServerID,
-            action,
-            at,
-            container,
-            containerID,
-            details,
-            error,
-            ipAddress,
-            lines,
-            status,
-            time,
-            title,
-            type,
-            url,
-            userAgent,            
-        } = this.body;
+        // process lines...
+        const items = this.parse();
 
-        await this.db.logItems.statements.insert({
-            serverGroup,
-            serverID,
-            namespaceID,
-            hostName,
-            ipAddress,
-            appName,
-            appServerID,
-            action,
-            at,
-            container,
-            containerID,
-            details,
-            error,
-            lines,
-            status,
-            time,
-            title,
-            type,
-            url,
-            userAgent,
-            serverIP: this.request.remoteIPAddress
-        });
+        for(const item of items) {
+            try {
+                await this.db.logItems.statements.insert(item);
+            } catch (error) {
+                ServerLogger.error(error);
+            }
+        }
 
         return this.json({ success: true });
+    }
+
+    *parse(): Iterable<Partial<LogItem>> {
+        const { serverGroup, serverID, namespaceID, hostName } = this;
+        let lines = this.body.lines;
+
+        if(!lines) {
+            return;            
+        }
+
+        if(!Array.isArray(lines)) {
+            lines = lines.split("\n");
+        }
+
+        let r: Partial<LogItem>;
+
+        // multiple consecutive non json lines are grouped together
+
+        for(const line of lines) {
+
+            let parsedJson = this.parseJson(line);
+            if(!parsedJson) {
+                // this isn't a json..
+                if(r) {
+                    r.lines += `\n${line}`;
+                    continue;
+                }
+                r = {
+                    serverGroup,
+                    serverID,
+                    namespaceID,
+                    hostName,
+                    serverIP: this.request.remoteIPAddress,
+                    lines: line
+                };
+                continue;
+            }
+
+            if(r) {
+                yield r;
+                r = void 0;
+            }
+
+            yield {
+                ... parsedJson,
+                serverGroup,
+                serverID,
+                namespaceID,
+                hostName,
+                serverIP: this.request.remoteIPAddress,
+            };
+        }
+
+        if(r) {
+            yield r;
+        }
+    }
+
+    parseJson(line: string) {
+        const s = line.trim();
+        const c = s.charCodeAt(0);
+
+        const maybeJson =
+        c === 123 || // {
+        c === 91  || // [
+        c === 34  || // "
+        (c >= 48 && c <= 57) || // 0-9
+        c === 45  || // -
+        s === "true" ||
+        s === "false" ||
+        s === "null";
+        if(!maybeJson) {
+            return;
+        }
+
+        try {
+            return JSON.parse(s);
+        } catch {
+            return line;
+        }
     }
 }
