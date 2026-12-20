@@ -22,7 +22,14 @@ export default class extends Page {
 
     async run() {
         const bucket = await this.bucketService.getBucket(this.namespace, this.bucket);
-        const bucketFile = await this.fileService.getBucketFile(bucket, this.childPath.join("/"));
+        const path = this.childPath.join("/");
+        let bucketFile = await this.fileService.getBucketFile(bucket, path);
+        if(!bucketFile) {        
+            const f = await this.fileService.getFile(bucket.bucketID, path);
+            if(f) {
+                bucketFile = await this.fileService.getBucketFile(bucket, path)    
+            }
+        }
         return new StatusResult(200, {
             "content-type": bucketFile.contentType,
             "content-length": bucketFile.size,

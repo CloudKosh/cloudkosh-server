@@ -13,6 +13,9 @@ import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import { existsSync } from "fs";
 import FileOrganizerService from "./FileOrganizerService.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
+import CacheService from "../cache/CacheService.js";
+import StorageClientService from "../storage-client/StorageClientService.js";
+import TempFileService from "../cache/TempFileService.js";
 
 @RegisterScoped
 export default class BucketFileService {
@@ -32,7 +35,16 @@ export default class BucketFileService {
     @Inject
     reOrganizer: FileOrganizerService;
 
-    async getBucketFile({ bucketID }: Bucket, path: string, mode: "read" | "modify" = "read") {
+    @Inject
+    cacheService: CacheService;
+
+    @Inject
+    scs: StorageClientService;
+
+    @Inject
+    tfs: TempFileService;
+
+    async getBucketFile({ bucketID }: { bucketID: number }, path: string, mode: "read" | "modify" = "read") {
         return await this.db.bucketFiles
             .filtered(mode)
             .where({ bucketID, path },
@@ -40,6 +52,29 @@ export default class BucketFileService {
                     x.bucketID === p.bucketID
                     && x.path === p.path
             ).first();
+    }
+
+    async getFile(bucketID:number, objectPath: string) {
+
+        const file = await this.getBucketFile({ bucketID }, objectPath);
+        if(!file) {
+            // download from remote..
+            const importTask = await this.cacheService.getImportTask(bucketID);
+            if(!importTask) {
+                throw new EntityAccessError("File not found", 404);
+            }
+            const bucket = await this.cacheService.getBucketByID(bucketID);
+            const client = this.scs.create(importTask);
+            using tf = this.tfs.createTempFile();
+            await client.download(objectPath, tf);
+            await this.saveFile({
+                bucket,
+                path: objectPath,
+                files: [tf]
+            });
+            return null;
+        }
+        return await this.downloadFile(file);
     }
 
     async downloadFile(file: BucketFile) {

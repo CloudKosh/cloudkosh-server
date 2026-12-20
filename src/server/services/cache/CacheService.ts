@@ -24,6 +24,19 @@ export default class CacheService implements ICacheContainer<CacheService>
     }
 
     @cacheFor()
+    async getBucketByID(bucketID: number) {
+        using scope = ServiceProvider.createScope(this);
+        const db = scope.resolve(KoshDbContext);
+        const b = await db.buckets
+            .withKeys({ bucketID })
+            .select();
+        if(!b) {
+            throw new EntityAccessError(`Bucket for ${bucketID} not found`, 404);
+        }
+        return b;
+    }
+
+    @cacheFor()
     async getNamespace(ns: string) {
         ns = ns.trim().toLowerCase();
         using scope = ServiceProvider.createScope(this);
@@ -41,6 +54,15 @@ export default class CacheService implements ICacheContainer<CacheService>
             .where({ storageID },
                 (x, p) => x.storageID === p.storageID
             ).firstOrFail(`No storage found for ${storageID}`);
+    }
+
+    @cacheFor()
+    async getImportTask(bucketID: number) {
+        using scope = ServiceProvider.createScope(this);
+        const db = scope.resolve(KoshDbContext);
+        return await db.importTasks
+            .withKeys({ destBucketID: bucketID })
+            .select();
     }
     
 

@@ -22,8 +22,9 @@ export default class extends Page {
 
     async run() {
         const bucket = await this.bucketService.getBucket(this.namespace, this.bucket);
-        const bucketFile = await this.fileService.getBucketFile(bucket, this.childPath.join("/"));
-        const file = await this.fileService.downloadFile(bucketFile);
+        const path = this.childPath.join("/");
+        const file = await this.fileService.getFile(bucket.bucketID, path);
+        const bucketFile = await this.fileService.getBucketFile(bucket, path);
         return new TempFileResult(file, {
             contentType: bucketFile.contentType,
         });
