@@ -4,8 +4,26 @@ import Table from "@entity-access/entity-access/dist/decorators/Table.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Namespace from "./Namespace.js";
+import Index from "@entity-access/entity-access/dist/decorators/Index.js";
 
 @Table("LogItems")
+@Index({
+    name: "IX_LogItems_ServerID",
+    columns: [
+        { name: (x) => x.serverID, descending: false },
+        { name: (x) => x.namespaceID, descending: false}
+    ],
+    filter: (x) => x.serverID != null
+})
+@Index({
+    name: "IX_LogItems_Container",
+    columns: [
+        { name: (x) => x.container, descending: false },
+        { name: (x) => x.serverID, descending: false },
+        { name: (x) => x.namespaceID, descending: false}
+    ],
+    filter: (x) => x.serverID != null && x.container != null
+})
 export default class LogItem {
 
     @Column({ dataType: "BigInt", key: true, generated: "identity"})

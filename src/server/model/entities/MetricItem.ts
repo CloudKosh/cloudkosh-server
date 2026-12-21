@@ -4,8 +4,17 @@ import Table from "@entity-access/entity-access/dist/decorators/Table.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Namespace from "./Namespace.js";
+import Index from "@entity-access/entity-access/dist/decorators/Index.js";
 
 @Table("MetricItems")
+@Index({
+    name: "IX_MetricItems_ServerID",
+    columns: [
+        { name: (x) => x.serverID, descending: false },
+        { name: (x) => x.namespaceID, descending: false}
+    ],
+    filter: (x) => x.serverID != null
+})
 export default class MetricItem {
 
     @Column({ dataType: "BigInt", key: true, generated: "identity"})
