@@ -35,6 +35,10 @@ export default class CleanTraceWorkflow extends Workflow {
                 .delete({ old }, (x, p) => x.dateCreated < p.old);
             n += await db.logItems.asQuery()
                 .delete({ old }, (x, p) => x.dateCreated < p.old);
+            n += await db.serverMetrics.asQuery()
+                .delete({ old }, (x, p) => x.dateUpdated < p.old);
+            n += await db.containerMetrics.asQuery()
+                .delete({ old }, (x, p) => x.dateUpdated < p.old);
             if(!n) {
                 return 0;
             }
