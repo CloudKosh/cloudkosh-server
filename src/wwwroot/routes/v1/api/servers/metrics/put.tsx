@@ -64,7 +64,7 @@ export default class extends Page {
 
         await this.db.serverMetrics.withKeys({
             namespaceID,
-            serverHost: hostName ?? serverID,
+            serverID,
         }).updateOrInsert({
             cpu,
             memory,
@@ -78,7 +78,7 @@ export default class extends Page {
             await this.db.containerMetrics.withKeys({
                 namespaceID,
                 container,
-                serverHost: hostName ?? serverID,
+                serverID,
             }).updateOrInsert({
                 cpu,
                 memory,
