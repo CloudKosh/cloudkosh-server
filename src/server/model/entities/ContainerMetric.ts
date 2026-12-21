@@ -21,7 +21,7 @@ export default class ContainerMetric {
     container: string;
 
     @Column({ dataType: "Char", length: 200, key: true })
-    serverHost: string;
+    serverID: string;
 
     @Column({ dataType: "Char", length: 50, nullable: true })
     status: string;
@@ -46,7 +46,7 @@ export default class ContainerMetric {
     @MultiForeignKeys(ServerMetric, {
         foreignKeys: [
             { foreignKey: (x) => x.namespaceID, key: (x) => x.namespaceID},
-            { foreignKey: (x) => x.serverHost, key: (x) => x.serverHost}
+            { foreignKey: (x) => x.serverID, key: (x) => x.serverID}
         ],
         inverseProperty: (x) => x.containers
     })

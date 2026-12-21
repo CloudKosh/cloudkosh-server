@@ -27,7 +27,7 @@ export default class ServerMetric {
     namespaceID: number;
     
     @Column({ dataType: "Char", length: 200, key: true })
-    serverHost: string;
+    serverID: string;
 
     @Column({ dataType: "Char", length: 50, nullable: true })
     status: string;
