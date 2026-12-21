@@ -50,6 +50,8 @@ export default class extends Page {
             return;            
         }
 
+        const { containerID, container, type, time } = this.body;
+
         if(!Array.isArray(lines)) {
             lines = lines.split("\n");
         }
@@ -73,6 +75,10 @@ export default class extends Page {
                     namespaceID,
                     hostName,
                     serverIP: this.request.remoteIPAddress,
+                    containerID,
+                    container,
+                    type,
+                    time,
                     lines: line
                 };
                 continue;
@@ -90,6 +96,10 @@ export default class extends Page {
                 namespaceID,
                 hostName,
                 lines: line,
+                containerID,
+                container,
+                type,
+                time,
                 serverIP: this.request.remoteIPAddress,
             };
         }
