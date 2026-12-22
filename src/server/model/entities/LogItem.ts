@@ -72,7 +72,7 @@ export default class LogItem {
     @Column({ dataType:"Char", length: 200, nullable: true })
     title: string;
 
-    @Column({ dataType:"Char", length: 200, nullable: true })
+    @Column({ dataType:"Char", nullable: true })
     userAgent: string;
 
     @Column({ dataType:"Char", length: 200, nullable: true })
