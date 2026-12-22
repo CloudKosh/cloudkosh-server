@@ -125,7 +125,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
                         total = Number(total) + 1;
                         objectsImported = Number(objectsImported) + 1;
                         sizeImported = Number(sizeImported) + Number(size);
-                        using file = tfs.createTempFile(basename(path));
+                        using file = await tfs.createDisposableFile(basename(path));
                         await c.download(path, file);
                         const files = await this.split(tf, file);
                         using scope = ServiceProvider.createScope(this);
