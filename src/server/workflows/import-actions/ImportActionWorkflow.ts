@@ -200,6 +200,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
                 await ImportActionWorkflow.queue(this.context, taskID);
             }
         }
+        return start;
     }
 
     async split(tf: DiskCacheService, file: LocalFile) {
