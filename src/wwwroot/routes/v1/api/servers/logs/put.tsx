@@ -19,8 +19,8 @@ export default class extends Page {
     @Query("hostName")
     hostName: string;
 
-    @Query("namespaceID")
-    namespaceID: number;
+    @Query("metricGroupID")
+    metricGroupID: number;
 
     @Inject
     private db: KoshDbContext;
@@ -43,7 +43,7 @@ export default class extends Page {
     }
 
     *parse(): Iterable<Partial<LogItem>> {
-        const { serverGroup, serverID, namespaceID, hostName } = this;
+        const { serverGroup, serverID, metricGroupID, hostName } = this;
         let lines = this.body.lines;
 
         if(!lines) {
@@ -72,7 +72,7 @@ export default class extends Page {
                 r = {
                     serverGroup,
                     serverID,
-                    namespaceID,
+                    metricGroupID,
                     hostName,
                     serverIP: this.request.remoteIPAddress,
                     containerID,
@@ -93,7 +93,7 @@ export default class extends Page {
                 ... parsedJson,
                 serverGroup,
                 serverID,
-                namespaceID,
+                metricGroupID,
                 hostName,
                 lines: line,
                 containerID,

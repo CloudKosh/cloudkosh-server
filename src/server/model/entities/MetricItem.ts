@@ -3,15 +3,15 @@ import { RelateTo } from "@entity-access/entity-access/dist/decorators/Relate.js
 import Table from "@entity-access/entity-access/dist/decorators/Table.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
-import Namespace from "./Namespace.js";
 import Index from "@entity-access/entity-access/dist/decorators/Index.js";
+import MetricGroup from "./MetricGroup.js";
 
 @Table("MetricItems")
 @Index({
     name: "IX_MetricItems_ServerID",
     columns: [
         { name: (x) => x.serverID, descending: false },
-        { name: (x) => x.namespaceID, descending: false}
+        { name: (x) => x.metricGroupID, descending: false}
     ],
     filter: (x) => x.serverID != null
 })
@@ -21,11 +21,11 @@ export default class MetricItem {
     metricItemID: number;
 
     @Column({ dataType: "BigInt" })
-    @RelateTo(Namespace, {
-        property: (x) => x.namespace,
+    @RelateTo(MetricGroup, {
+        property: (x) => x.metricGroup,
         inverseProperty: (x) => x.metricItems
     })
-    namespaceID: number;
+    metricGroupID: number;
     
     @Column({ dataType:"Char", length: 200, nullable: true })
     serverID: string;
@@ -75,5 +75,5 @@ export default class MetricItem {
     @Column({ dataType: "Double", nullable: true })
     memoryLimit: number;
     
-    namespace: Namespace;
+    metricGroup: MetricGroup;
 }

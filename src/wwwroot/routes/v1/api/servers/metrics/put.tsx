@@ -18,14 +18,14 @@ export default class extends Page {
     @Query("hostName")
     hostName: string;
 
-    @Query("namespaceID")
-    namespaceID: number;
+    @Query("metricGroupID")
+    metricGroupID: number;
 
     @Inject
     private db: KoshDbContext;
     
     async run() {
-        const { serverGroup, serverID, namespaceID, hostName } = this;
+        const { serverGroup, serverID, metricGroupID, hostName } = this;
 
         const { 
             container,
@@ -44,7 +44,7 @@ export default class extends Page {
         await this.db.metricItems.statements.insert({
             serverGroup,
             serverID,
-            namespaceID,
+            metricGroupID,
             hostName,
             container,
             containerID,
@@ -63,7 +63,7 @@ export default class extends Page {
         const dateUpdated = DateTime.now;
 
         await this.db.serverMetrics.withKeys({
-            namespaceID,
+            metricGroupID,
             serverID,
         }).updateOrInsert({
             cpu,
@@ -76,7 +76,7 @@ export default class extends Page {
 
         if(container) {
             await this.db.containerMetrics.withKeys({
-                namespaceID,
+                metricGroupID,
                 container,
                 serverID,
             }).updateOrInsert({

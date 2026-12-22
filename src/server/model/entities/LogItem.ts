@@ -3,15 +3,15 @@ import { RelateTo } from "@entity-access/entity-access/dist/decorators/Relate.js
 import Table from "@entity-access/entity-access/dist/decorators/Table.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
-import Namespace from "./Namespace.js";
 import Index from "@entity-access/entity-access/dist/decorators/Index.js";
+import MetricGroup from "./MetricGroup.js";
 
 @Table("LogItems")
 @Index({
     name: "IX_LogItems_ServerID",
     columns: [
         { name: (x) => x.serverID, descending: false },
-        { name: (x) => x.namespaceID, descending: false}
+        { name: (x) => x.metricGroupID, descending: false}
     ],
     filter: (x) => x.serverID != null
 })
@@ -20,7 +20,7 @@ import Index from "@entity-access/entity-access/dist/decorators/Index.js";
     columns: [
         { name: (x) => x.container, descending: false },
         { name: (x) => x.serverID, descending: false },
-        { name: (x) => x.namespaceID, descending: false}
+        { name: (x) => x.metricGroupID, descending: false}
     ],
     filter: (x) => x.serverID != null && x.container != null
 })
@@ -30,11 +30,11 @@ export default class LogItem {
     logItemID: number;
 
     @Column({ dataType: "BigInt" })
-    @RelateTo(Namespace, {
-        property: (x) => x.namespace,
+    @RelateTo(MetricGroup, {
+        property: (x) => x.metricGroup,
         inverseProperty: (x) => x.logItems
     })
-    namespaceID: number;
+    metricGroupID: number;
 
     @Column({ dataType:"Char", length: 200, nullable: true })
     serverID: string;
@@ -102,5 +102,5 @@ export default class LogItem {
     @Column({ dataType:"Char", nullable: true })
     lines: string;
 
-    namespace: Namespace;
+    metricGroup: MetricGroup;
 }

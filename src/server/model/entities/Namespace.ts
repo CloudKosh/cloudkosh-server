@@ -10,10 +10,6 @@ import type NamespaceUser from "./NamespaceUser.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import type AccessToken from "./AccessToken.js";
 import type ImportTask from "./ImportTask.js";
-import type LogItem from "./LogItem.js";
-import type MetricItem from "./MetricItem.js";
-import type ServerMetric from "./ServerMetric.js";
-import type ContainerMetric from "./ContainerMetric.js";
 
 /**
  * Id is a key because change of namespace display name
@@ -58,9 +54,4 @@ export default class Namespace {
     namespaceUsers: NamespaceUser[];
     accessTokens: AccessToken[];
     importTasks: ImportTask[];
-    logItems: LogItem[];
-    metricItems: MetricItem[];
-    serverMetrics: ServerMetric[];
-    containerMetrics: ContainerMetric[];
-
-}
+ }

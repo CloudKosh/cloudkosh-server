@@ -14,7 +14,7 @@ export default class LogItemEvents extends AuthenticatedEvents<LogItem> {
         return query
             .where(this.sessionUser,
                 (x, p) =>
-                    x.namespace.namespaceUsers.some(
+                    x.metricGroup.metricUsers.some(
                         (u) =>
                             u.userID === p.userID));
     }

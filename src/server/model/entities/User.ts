@@ -6,6 +6,7 @@ import type NamespaceUser from "./NamespaceUser.js";
 import type AccessToken from "./AccessToken.js";
 import type LoginSession from "./LoginSession.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
+import type MetricGroupUser from "./MetricGroupUser.js";
 
 export const userStatuses = ["active", "blocked", "locked"] as const;
 export type userStatusType = typeof userStatuses[number];
@@ -42,4 +43,5 @@ export default class User {
     namespaceUsers: NamespaceUser[];
     accessTokens: AccessToken[];
     sessions: LoginSession[];
+    metricUsers: MetricGroupUser[];
 }

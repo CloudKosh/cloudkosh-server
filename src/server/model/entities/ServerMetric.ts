@@ -3,9 +3,9 @@ import { RelateTo } from "@entity-access/entity-access/dist/decorators/Relate.js
 import Table from "@entity-access/entity-access/dist/decorators/Table.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
-import Namespace from "./Namespace.js";
 import type ContainerMetric from "./ContainerMetric.js";
 import Index from "@entity-access/entity-access/dist/decorators/Index.js";
+import MetricGroup from "./MetricGroup.js";
 
 @Table("ServerMetrics")
 
@@ -13,18 +13,18 @@ import Index from "@entity-access/entity-access/dist/decorators/Index.js";
     name: "IX_ServerMetric_DateUpdated",
     columns: [
         { name: (x) => x.dateUpdated, descending: true },
-        { name: (x) => x.namespaceID, descending: false }
+        { name: (x) => x.metricGroupID, descending: false }
     ]
 })
 
 export default class ServerMetric {
 
     @Column({ dataType: "BigInt", key: true })
-    @RelateTo(Namespace, {
-        property: (x) => x.namespace,
+    @RelateTo(MetricGroup, {
+        property: (x) => x.metricGroup,
         inverseProperty: (x) => x.serverMetrics
     })
-    namespaceID: number;
+    metricGroupID: number;
     
     @Column({ dataType: "Char", length: 200, key: true })
     serverID: string;
@@ -47,6 +47,6 @@ export default class ServerMetric {
     @Column({ dataType: "DateTime", default: () => Sql.date.now()})
     dateUpdated: DateTime;
 
-    namespace: Namespace;
+    metricGroup: MetricGroup;
     containers: ContainerMetric[];
 }
