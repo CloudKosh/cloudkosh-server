@@ -25,7 +25,7 @@
     "@azure/storage-blob": "^12.34.0",
     "@cloudkosh/client": "^1.0.12",
     "@cloudkosh/cloudkosh-ui": "^1.0.23",
-    "@entity-access/entity-access": "^1.2.52",
+    "@entity-access/entity-access": "^1.2.56",
     "@entity-access/server-pages": "^1.1.689",
     "@social-mail/web-components": "^1.1.48",
     "@web-atoms/fetch-builder": "^1.0.34",

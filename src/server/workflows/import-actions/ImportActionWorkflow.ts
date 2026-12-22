@@ -17,6 +17,8 @@ export default class ImportActionWorkflow extends Workflow<number> {
 
     public static taskGroup = "import-actions";
 
+    public static parallelize = true;
+
     public static queue(c: WorkflowContext, taskID = 0) {
         return c.queue(ImportActionWorkflow, taskID, {
             id: `import-action-${taskID}-${DateTime.today.msSinceEpoch.toString(36)}`
@@ -45,6 +47,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
             if(!total) {
                 break;
             }
+            await this.yield();
         }
 
     }

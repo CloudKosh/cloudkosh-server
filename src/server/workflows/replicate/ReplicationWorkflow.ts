@@ -10,6 +10,8 @@ import CacheService from "../../services/cache/CacheService.js";
 
 export default class ReplicationWorkflow extends Workflow<number> {
 
+    static parallelize = true;
+
     static queue(wc: WorkflowContext, storageID = 0) {
         return wc.queue(ReplicationWorkflow, storageID, { id: `replicate-${storageID}`});
     }
