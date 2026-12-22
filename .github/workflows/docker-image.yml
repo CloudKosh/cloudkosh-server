@@ -75,10 +75,10 @@ jobs:
           context: .
           file: ./Dockerfile.WithDb
           push: true
-        tags: |
-          ghcr.io/cloudkosh/cloudkosh-server-with-db:latest
-          ghcr.io/cloudkosh/cloudkosh-server-with-db:${{ github.ref_name }}
-        cache-from: type=gha,scope=with-db
+          tags: |
+            ghcr.io/cloudkosh/cloudkosh-server-with-db:latest
+            ghcr.io/cloudkosh/cloudkosh-server-with-db:${{ github.ref_name }}
+          cache-from: type=gha,scope=with-db
           cache-to: type=gha,mode=max,scope=with-db
           labels: |
             org.opencontainers.image.title=Cloud Kosh Server with Postgres
