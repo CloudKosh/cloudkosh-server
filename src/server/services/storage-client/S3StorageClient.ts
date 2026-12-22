@@ -51,6 +51,13 @@ export default class S3StorageClient extends StorageClient {
             Prefix = void 0;
         }
 
+        console.log(JSON.stringify({
+            action: "listObjects",
+            bucket: this.bucket,
+            Prefix,
+            next
+        }))
+
         const r = await this.client.send(new ListObjectsV2Command({
             Bucket: this.bucket,
             Prefix,
