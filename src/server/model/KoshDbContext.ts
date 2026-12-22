@@ -19,6 +19,8 @@ import LogItem from "./entities/LogItem.js";
 import MetricItem from "./entities/MetricItem.js";
 import ServerMetric from "./entities/ServerMetric.js";
 import ContainerMetric from "./entities/ContainerMetric.js";
+import MetricGroup from "./entities/MetricGroup.js";
+import MetricGroupUser from "./entities/MetricGroupUser.js";
 
 export default class KoshDbContext extends AppDbContext {
 
@@ -41,6 +43,10 @@ export default class KoshDbContext extends AppDbContext {
     public importTasks = this.model.register(ImportTask);
 
     public namespaces = this.model.register(Namespace);
+
+    public metricGroups = this.model.register(MetricGroup);
+
+    public metricGroupUsers = this.model.register(MetricGroupUser);
 
     public logItems = this.model.register(LogItem);
 
