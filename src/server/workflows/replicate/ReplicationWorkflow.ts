@@ -25,6 +25,8 @@ export default class ReplicationWorkflow extends Workflow<number> {
                     return;
                 }
             }
+
+            return;
         }
 
         const now = this.currentTime;
