@@ -56,7 +56,12 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
-          tags: ghcr.io/cloudkosh/cloudkosh-server:latest
+          images: ghcr.io/cloudkosh/cloudkosh-server
+          tags: |
+            type=semver,pattern=v{{version}}
+            type=raw,value=latest
+          cache-from: type=gha,scope=core
+          cache-to: type=gha,mode=max,scope=core
           labels: |
             org.opencontainers.image.title=Cloud Kosh Server
             org.opencontainers.image.description=Cloud Kosh Server
@@ -71,7 +76,12 @@ jobs:
           context: .
           file: ./Dockerfile.WithDb
           push: true
-          tags: ghcr.io/cloudkosh/cloudkosh-server-with-db:latest
+          images: ghcr.io/cloudkosh/cloudkosh-server-with-db
+          tags: |
+            type=semver,pattern=v{{version}}
+            type=raw,value=latest
+          cache-from: type=gha,scope=with-db
+          cache-to: type=gha,mode=max,scope=with-db
           labels: |
             org.opencontainers.image.title=Cloud Kosh Server with Postgres
             org.opencontainers.image.description=Cloud Kosh Server With Embedded Postgres
@@ -87,3 +97,19 @@ jobs:
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
       
+      - name: Clean up old core releases
+        uses: dataaxiom/ghcr-cleanup-action@v1
+        with:
+          package: cloudkosh-server
+          keep-n-tagged: 5
+          exclude-tags: latest
+          delete-untagged: true
+
+      - name: Clean up old core releases
+        uses: dataaxiom/ghcr-cleanup-action@v1
+        with:
+          package: cloudkosh-server-with-db
+          keep-n-tagged: 5
+          exclude-tags: latest
+          delete-untagged: true
+
