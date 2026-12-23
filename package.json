@@ -26,7 +26,7 @@
     "@cloudkosh/client": "^1.0.12",
     "@cloudkosh/cloudkosh-ui": "^1.0.23",
     "@entity-access/entity-access": "^1.2.56",
-    "@entity-access/server-pages": "^1.1.691",
+    "@entity-access/server-pages": "^1.1.692",
     "@social-mail/web-components": "^1.1.48",
     "@web-atoms/fetch-builder": "^1.0.34",
     "console-log-colors": "^0.5.0",

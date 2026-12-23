@@ -6,7 +6,7 @@ import KoshDbContext from "../../model/KoshDbContext.js";
 import StorageClientService from "../../services/storage-client/StorageClientService.js";
 import BucketFileService from "../../services/files/BucketFileService.js";
 import DiskCacheService from "../../services/cache/DiskCacheService.js";
-import { basename } from "node:path";
+import { parse } from "node:path";
 import { LocalFile } from "@entity-access/server-pages/dist/core/LocalFile.js";
 import { createWriteStream } from "node:fs";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
@@ -125,7 +125,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
                         total = Number(total) + 1;
                         objectsImported = Number(objectsImported) + 1;
                         sizeImported = Number(sizeImported) + Number(size);
-                        using file = await tfs.createDisposableFile(basename(path));
+                        using file = await tfs.createDisposableFile("file" + parse(path).ext);
                         await c.download(path, file);
                         const files = await this.split(tf, file);
                         using scope = ServiceProvider.createScope(this);

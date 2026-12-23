@@ -7,7 +7,7 @@ import NamespaceContentService from "../namespace/NamespaceContentService.js";
 import BucketFile from "../../model/entities/BucketFile.js";
 import DiskCacheService from "../cache/DiskCacheService.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
-import path from "path";
+import path, { parse } from "path";
 import { link, unlink } from "fs/promises";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import { existsSync } from "fs";
@@ -65,7 +65,7 @@ export default class BucketFileService {
             }
             const bucket = await this.cacheService.getBucketByID(bucketID);
             const client = this.scs.create(importTask);
-            using tf = this.tfs.createTempFile();
+            using tf = await this.tfs.createDisposableFile("file" + parse(objectPath).ext);
             await client.download(objectPath, tf);
             await this.saveFile({
                 bucket,
