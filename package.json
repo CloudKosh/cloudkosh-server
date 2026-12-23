@@ -24,7 +24,7 @@
     "@aws-sdk/client-ses": "^3.1156.0",
     "@azure/storage-blob": "^12.34.0",
     "@cloudkosh/client": "^1.0.12",
-    "@cloudkosh/cloudkosh-ui": "^1.0.25",
+    "@cloudkosh/cloudkosh-ui": "^1.0.29",
     "@entity-access/entity-access": "^1.2.56",
     "@entity-access/server-pages": "^1.1.692",
     "@social-mail/web-components": "^1.1.48",
