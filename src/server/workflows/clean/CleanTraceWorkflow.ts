@@ -29,19 +29,31 @@ export default class CleanTraceWorkflow extends Workflow {
         start,
         @Inject db?: KoshDbContext
     ) {
-        const old = DateTime.now.addDays(-7);
+        let old = DateTime.now.addDays(-7);
+        let total = 0;
         for(let i=0;i<100;i++) {
-            let n = await db.metricItems.asQuery()
-                .delete({ old }, (x, p) => x.dateCreated < p.old);
-            n += await db.logItems.asQuery()
+            let n = await db.logItems.asQuery()
                 .delete({ old }, (x, p) => x.dateCreated < p.old);
             n += await db.serverMetrics.asQuery()
                 .delete({ old }, (x, p) => x.dateUpdated < p.old);
             n += await db.containerMetrics.asQuery()
                 .delete({ old }, (x, p) => x.dateUpdated < p.old);
             if(!n) {
-                return 0;
+                break;
             }
+            total++;
+        }
+        old = DateTime.now.addDays(-1);
+        for(let i=0;i<100;i++) {
+            let n = await db.metricItems.asQuery()
+                .delete({ old }, (x, p) => x.dateCreated < p.old);
+            if(!n) {
+                break;
+            }
+            total++;
+        }
+        if(!total) {
+            return 0;
         }
         return start++;
     }
