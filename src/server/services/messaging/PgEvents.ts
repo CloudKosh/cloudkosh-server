@@ -1,57 +1,100 @@
 /* eslint-disable no-console */
 import { RegisterSingleton } from "@entity-access/entity-access/dist/di/di.js";
 import pg from "pg";
-import sleep from "../../../common/sleep.js";
-import { nextTick } from "node:process";
 import { globalEnv } from "../../../globalEnv.js";
 import FileLock from "@entity-access/server-pages/dist/core/FileLock.js";
 
 export type messageTypes = string;
 
-export interface PgEventMessage<T = any> {
-    message: messageTypes;
-    payload: T;
+interface IHandlerType {
+    original: messageTypes;
+    listening: boolean;
+    handler: (message: messageTypes, payload) => any;
 }
 
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+        const onAbort = () => {
+            clearTimeout(id);
+            resolve();
+        };
+        const id = setTimeout(() => {
+            signal?.removeEventListener("abort", onAbort);
+            resolve();
+        }, ms);
+        signal?.addEventListener("abort", onAbort, { once: true });
+    });
+}
 @RegisterSingleton
 export default class PgEvents {
 
-    private _client: Promise<pg.Client | undefined> | null = null;
-    private _running: Promise<void> | null = null;
 
-    private handlers: Map<string, { original: messageTypes; handler: (message: messageTypes, payload: any) => any }[]> = new Map();
+    private _client: Promise<pg.Client>;
 
-    private ac?: AbortController;
-    private currentSignal?: AbortSignal;
+    private handlers: Map<string,Set<IHandlerType>> = new Map();
+    private added = new Set<string>();
+
+    private updatedController = new AbortController();
+
+    constructor() {
+        setTimeout(() => this.keepAlive().catch(console.error), 10);
+    }
+
+    async keepAlive() {
+        for(;;) {
+            try {
+
+                const c = await this.client;
+                for(const id of this.handlers.keys()) {
+                    if(this.added.has(id)) {
+                        continue;
+                    }
+                    await c.query(`LISTEN ${id}`);
+                    this.added.add(id);
+                }
+
+                while(!this.updatedController.signal.aborted) {
+                    await sleep(15000, this.updatedController.signal);
+                    await c.query("SELECT 1");
+                }
+
+                continue;
+
+            } catch (error) {
+                console.error(error);
+            }
+            await sleep(15000);
+        }
+    }
 
     private get client() {
         return this._client ??= (async () => {
             try {
                 const c = new pg.Client({
-                    ...globalEnv.db,
+                    ... globalEnv.db,
                     keepAlive: true,
-                    keepAliveInitialDelayMillis: 30 * 1000
+                    keepAliveInitialDelayMillis: 30*1000
                 });
-
-                c.on("error", (err) => {
-                    console.error(err);
-                    c.end().catch(console.error);
-                    this._client = null;
-                });
-
-                c.on("end", () => {
-                    this._client = null;
-                });
-
-                c.on("notification", ({ channel, payload }) => {
+                c.on("error", () => {
                     try {
-                        const parsed = payload ? JSON.parse(payload) : null;
+                        c.end().catch(console.error);
+                    } catch (error) {
+                        console.error(error);
+                    }
+                    this._client = null;
+                });
+                c.on("end", () => this._client = null);
+                c.on("notification", async ({ channel, payload}) => {
+                    try {
+                        console.log(`Notification received ${channel}`);
+                        payload = JSON.parse(payload);
                         const fx = this.handlers.get(channel);
                         if (fx) {
-                            for (const { original, handler } of [...fx]) {
+                            for (const { original, handler } of fx) {
                                 try {
-                                    const p = handler(original, parsed);
-                                    if (p?.catch) {
+                                    const p = handler(original as any, payload);
+                                    if (p?.then) {
                                         p.catch(console.error);
                                     }
                                 } catch (e) {
@@ -63,38 +106,36 @@ export default class PgEvents {
                         console.error(error);
                     }
                 });
-
                 await c.connect();
-
-                // Re-subscribe all active channels on initial connect or reconnect
-                for (const id of this.handlers.keys()) {
-                    await c.query(`LISTEN "${id}";`);
-                }
-
+                this.added.clear();
                 return c;
             } catch (error) {
-                console.error(error);
                 this._client = null;
-                return undefined;
+                console.error(error);
             }
         })();
     }
 
-    async emit(message: messageTypes, payload: any) {
+    async emit(message: messageTypes, payload) {
+        /**
+         * Improve sending messages by queueing
+         */
         try {
-            let lastError: unknown = null;
-            for (let i = 0; i < 10; i++) {
+            let lastError = null;
+            for(let i=0;i<10;i++) {
+
+                // locking queue messages
                 using _fx = await FileLock.lock(`pg-events-msg${message}`);
 
-                const id = ("social_" + message.replace(/[^a-zA-Z0-9]/g, "_")).slice(0, 63);
+                const id = "social_" + message.replace(/[^a-zA-Z0-9]/g, "_");
                 const c = new pg.Client(globalEnv.db);
                 try {
                     await c.connect();
-                    await c.query("select pg_notify($1,$2)", [id, JSON.stringify(payload ?? null)]);
-                    lastError = null;
+                    await c.query("select pg_notify($1,$2)", [ id, JSON.stringify(payload || null)]);
                     break;
                 } catch (e) {
                     lastError = e;
+                    continue;
                 } finally {
                     await c.end();
                 }
@@ -107,51 +148,12 @@ export default class PgEvents {
         }
     }
 
-    async listen(message: messageTypes, fx: (msg: messageTypes, payload: any) => any): Promise<AsyncDisposable> {
-        const id = ("social_" + message.replace(/[^a-zA-Z0-9]/g, "_")).slice(0, 63);
-        const entry = { original: message, handler: fx };
-
-        let list = this.handlers.get(id);
-        const isFirst = !list;
-        if (!list) {
-            list = [];
-            this.handlers.set(id, list);
-        }
-        list.push(entry);
-
-        if (isFirst) {
-            const c = await this.client;
-            if (c && this.handlers.has(id)) {
-                await c.query(`LISTEN "${id}";`);
-            }
-            nextTick(() => this.keepAlive().catch(console.error));
-        }
-
-        return {
-            [Symbol.asyncDispose]: async () => {
-                const current = this.handlers.get(id);
-                if (!current) return;
-
-                const idx = current.indexOf(entry);
-                if (idx !== -1) current.splice(idx, 1);
-
-                if (current.length === 0) {
-                    this.handlers.delete(id);
-                    const c = await this._client;
-                    if (c && !this.handlers.has(id)) {
-                        await c.query(`UNLISTEN "${id}";`).catch(console.error);
-                    }
-                }
-            }
-        };
-    }
-
     listenIterable<T = any>(
         message: messageTypes,
         { highWaterMark = 1000, dropOnOverflow = false } = {}
-    ): AsyncIterableIterator<PgEventMessage<T>> {
-        const queue: PgEventMessage<T>[] = [];
-        let pullResolve: ((result: IteratorResult<PgEventMessage<T>>) => void) | null = null;
+    ): AsyncIterableIterator<{ message: messageTypes; payload: T }> {
+        const queue: { message: messageTypes; payload: T }[] = [];
+        let pullResolve: ((result: IteratorResult<{ message: messageTypes; payload: T }>) => void) | null = null;
         let pullReject: ((err: Error) => void) | null = null;
         let closed = false;
         let error: Error | null = null;
@@ -178,11 +180,6 @@ export default class PgEvents {
             queue.push({ message: msg, payload });
         });
 
-        subscriptionPromise.catch((err) => {
-            error = err instanceof Error ? err : new Error(String(err));
-            cleanup().catch(console.error);
-        });
-
         const cleanup = async () => {
             if (closed) return;
             closed = true;
@@ -204,11 +201,8 @@ export default class PgEvents {
             await sub?.[Symbol.asyncDispose]();
         };
 
-        const iterator: AsyncIterableIterator<PgEventMessage<T>> = {
+        const iterator: AsyncIterableIterator<{ message: messageTypes; payload: T }> = {
             async next() {
-                // Ensure LISTEN query has completed before waiting on the first pull
-                await subscriptionPromise;
-
                 if (queue.length > 0) {
                     return { value: queue.shift()!, done: false };
                 }
@@ -239,27 +233,44 @@ export default class PgEvents {
         return iterator;
     }
 
-    private keepAlive() {
-        const a = this.ac;
-        this.currentSignal = (this.ac = new AbortController()).signal;
-        a?.abort();
 
-        return this._running ??= (async () => {
-            while (this.handlers.size > 0) {
+    async listen(message: messageTypes, fx: (msg: messageTypes, payload: any) => any): Promise<AsyncDisposable> {
+
+        const id = "social_" + message.replace(/[^a-zA-Z0-9]/g, "_");
+        let handlers = this.handlers.get(id);
+        if(!handlers) {
+            handlers = new Set();
+            this.handlers.set(id, handlers);
+            this.updatedController.abort();
+            this.updatedController = new AbortController();
+        }
+        const handler = { original: message, listening: false, handler: fx };
+        handlers.add(handler);
+        // client.query(`LISTEN ${id}`).catch(console.error);
+        console.log(`Listening for ${message} as ${id} on pg`);
+        return {
+            [Symbol.asyncDispose]: async () => {
                 try {
-                    const c = await this.client;
-                    if (c) {
-                        await c.query("SELECT 1;");
-                    } else {
-                        await sleep(3000, this.currentSignal);
-                        continue;
+                    handlers.delete(handler);
+                    if(handlers.size === 0) {
+                        this.handlers.delete(id);
+                        this.added.delete(id);
+
+                        // unlisten..
+                        const c = this._client;
+                        if(c) {
+                            const c1 = await c;
+                            if(!this.handlers.has(id)) {
+                                await c1?.query(`UNLISTEN "${id}"`);
+                            }
+                        }
                     }
                 } catch (error) {
-                    console.error(error);
+                    console.warn(error);
                 }
-                await sleep(15000, this.currentSignal);
             }
-            this._running = null;
-        })();
+        };
     }
+
+
 }
