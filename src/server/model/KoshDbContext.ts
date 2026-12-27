@@ -21,6 +21,7 @@ import ServerMetric from "./entities/ServerMetric.js";
 import ContainerMetric from "./entities/ContainerMetric.js";
 import MetricGroup from "./entities/MetricGroup.js";
 import MetricGroupUser from "./entities/MetricGroupUser.js";
+import ServerCommand from "./entities/ServerCommand.js";
 
 export default class KoshDbContext extends AppDbContext {
 
@@ -53,6 +54,8 @@ export default class KoshDbContext extends AppDbContext {
     public metricItems = this.model.register(MetricItem);
 
     public serverMetrics = this.model.register(ServerMetric);
+
+    public serverCommands = this.model.register(ServerCommand);
 
     public containerMetrics = this.model.register(ContainerMetric);
 

@@ -6,6 +6,7 @@ import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import type ContainerMetric from "./ContainerMetric.js";
 import Index from "@entity-access/entity-access/dist/decorators/Index.js";
 import MetricGroup from "./MetricGroup.js";
+import type ServerCommand from "./ServerCommand.js";
 
 @Table("ServerMetrics")
 
@@ -49,4 +50,5 @@ export default class ServerMetric {
 
     metricGroup: MetricGroup;
     containers: ContainerMetric[];
+    serverCommands: ServerCommand[];
 }
