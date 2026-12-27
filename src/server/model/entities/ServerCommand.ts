@@ -32,6 +32,9 @@ export default class ServerCommand {
     })
     serverID: string;
 
+    @Column({ dataType: "Char", length: 200, nullable: true})
+    containerID: string;
+
     @Column({ dataType: "Char", length: 50, enum: commandTypes})
     type: commandType;
 
