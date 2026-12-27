@@ -29,7 +29,7 @@ export default class extends Page {
 
         this.request.socket.setNoDelay(true);
 
-        const g = `command-${this.serverGroup}-${this.serverID}`;
+        const g = `command-${this.metricGroupID}-${this.serverID}`;
 
         return Content.readable(Readable.from(this.listenIterable(g)), { status: 200 });
     }
