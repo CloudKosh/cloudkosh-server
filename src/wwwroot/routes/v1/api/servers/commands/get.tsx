@@ -40,7 +40,7 @@ export default class extends Page {
                 .withKeys({ commandID })
                 .select();
 
-            yield JSON.stringify(cmd);
+            yield JSON.stringify(cmd) + "\r\n";
         }
     }
 
