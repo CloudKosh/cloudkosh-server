@@ -40,7 +40,7 @@ export default class extends Page {
 
         const g = `logs-${this.metricGroupID}-${this.serverID}`;
 
-        return Content.readable(Readable.from(this.listenIterable(g)), { status: 200 });
+        return Content.objectEventSource(this.listenIterable(g));
     }
 
     async * listenIterable(g: string) {
@@ -68,7 +68,7 @@ export default class extends Page {
         let set = new Set();
 
         for(const item of items) {
-            yield JSON.stringify(item) + "\r\n";
+            yield item;
             set.add(item.logItemID);
         }
 
@@ -87,7 +87,7 @@ export default class extends Page {
                 .withKeys({ logItemID })
                 .select();
 
-            yield JSON.stringify(cmd) + "\r\n";
+            yield cmd;
         }
     }
 
