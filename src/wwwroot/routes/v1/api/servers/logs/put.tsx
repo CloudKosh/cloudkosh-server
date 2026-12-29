@@ -40,10 +40,10 @@ export default class extends Page {
 
         for(const item of items) {
             try {
-                const { containerID } = item;
+                const { container } = item;
                 const { logItemID } = await this.db.logItems.statements.insert(item);
 
-                await this.pgEvents.emitOn(this.db.connection, ChannelNames.log({ metricGroupID, serverID, containerID }), logItemID);
+                await this.pgEvents.emitOn(this.db.connection, ChannelNames.log({ metricGroupID, serverID, container }), logItemID);
                 await this.pgEvents.emitOn(this.db.connection, ChannelNames.log({ metricGroupID }), logItemID);
 
             } catch (error) {

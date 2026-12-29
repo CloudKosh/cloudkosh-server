@@ -5,6 +5,7 @@ import Inject from "@entity-access/entity-access/dist/di/di.js";
 import Content from "@entity-access/server-pages/dist/Content.js";
 import KoshDbContext from "../../../../../../../server/model/KoshDbContext.js";
 import PgEvents from "../../../../../../../server/services/messaging/PgEvents.js";
+import { ChannelNames } from "../../../../../../../common/ChannelNames.js";
 
 @Prepare.authorize
 export default class extends Page {
@@ -37,14 +38,19 @@ export default class extends Page {
 
         this.request.socket.setNoDelay(true);
 
-        const g = `logs-${this.metricGroupID}-${this.serverID}`;
-
-        return Content.eventSourceResult(this.listenIterable(g));
+        return Content.eventSourceResult(this.listenIterable());
     }
 
-    async * listenIterable(g: string) {
+    async * listenIterable() {
 
         const { metricGroupID, serverID, container } = this;
+
+        const g = ChannelNames.log({
+            metricGroupID,
+            serverID,
+            container
+        });
+
 
         let q = this.db.logItems.filtered("read").where({ metricGroupID }, (x, p) => x.metricGroupID === p.metricGroupID);
 

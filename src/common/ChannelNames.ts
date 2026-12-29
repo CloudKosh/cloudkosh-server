@@ -1,12 +1,12 @@
 export const ChannelNames = {
 
-    log({ metricGroupID, serverID = void 0, containerID = void 0 }) {
+    log({ metricGroupID, serverID = void 0, container = void 0 }) {
         let name = `logs-${metricGroupID}`;
         if(serverID) {
             name += `-${serverID}`;
         }
-        if(containerID) {
-            name += `-${containerID}`;
+        if(container) {
+            name += `-${container}`;
         }
         return name;
     },
