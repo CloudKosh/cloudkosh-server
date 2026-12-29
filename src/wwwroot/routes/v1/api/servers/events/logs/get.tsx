@@ -19,6 +19,15 @@ export default class extends Page {
     @Query("serverID")
     serverID: string;
 
+    @Query("container")
+    container: string;
+
+    @Query.asNumber("size")
+    size: number = 200;
+
+    @Query.asBoolean("watch")
+    watch = true;
+
     @Inject
     pgEvents: PgEvents;
 
@@ -35,9 +44,45 @@ export default class extends Page {
     }
 
     async * listenIterable(g: string) {
-        for await(const msg of this.pgEvents.listenIterable(g, { signal: this.signal })) {
+
+        const { metricGroupID, serverID, container } = this;
+
+        let q = this.db.logItems.filtered("read").where({ metricGroupID }, (x, p) => x.metricGroupID === p.metricGroupID);
+
+        if(serverID) {
+            q = q.where({ serverID }, (x, p) => x.serverID === p.serverID);
+        }
+
+        if(container) {
+            q = q.where({ container }, (x, p) => x.container === p.container);
+        }
+
+        const listen = this.watch
+            ? this.pgEvents.listenIterable(g, { signal: this.signal })
+            : void 0;
+
+        let items = await q.orderByDescending((x) => x.logItemID).limit(this.size).toArray();
+
+        items = items.reverse();
+
+        let set = new Set();
+
+        for(const item of items) {
+            yield JSON.stringify(item) + "\r\n";
+            set.add(item.logItemID);
+        }
+
+        if(!listen) {
+            return;
+        }
+
+        for await(const msg of listen) {
 
             const logItemID =  msg.payload;
+            if(set?.has(logItemID)) {
+                continue;
+            }
+            set = null;
             const cmd = await this.db.logItems
                 .withKeys({ logItemID })
                 .select();
