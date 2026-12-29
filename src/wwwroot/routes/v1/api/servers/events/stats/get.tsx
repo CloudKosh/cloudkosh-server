@@ -37,7 +37,7 @@ export default class extends Page {
             ? `stats-${this.metricGroupID}-${this.serverID}-${containerID}`
             : `stats-${this.metricGroupID}-${this.serverID}`;
 
-        return Content.objectEventSource(this.listenIterable(g));
+        return Content.eventSourceResult(this.listenIterable(g));
     }
 
     async * listenIterable(g: string) {
@@ -48,7 +48,7 @@ export default class extends Page {
                 .withKeys({ metricItemID })
                 .select();
 
-            yield cmd;
+            yield {data: cmd };
         }
     }
 
