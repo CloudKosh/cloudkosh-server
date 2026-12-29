@@ -4,11 +4,16 @@ import AuthenticatedEvents from "./AuthenticatedEvents.js";
 import ChangeEntry from "@entity-access/entity-access/dist/model/changes/ChangeEntry.js";
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import PgEvents from "../../services/messaging/PgEvents.js";
+import KoshDbContext from "../KoshDbContext.js";
+import { ChannelNames } from "../../../common/ChannelNames.js";
 
 export default class ServerCommandEvents extends AuthenticatedEvents<ServerCommand> {
 
     @Inject
     pgEvents: PgEvents;
+
+    @Inject
+    db: KoshDbContext;
 
     filter(query: IEntityQuery<ServerCommand>) {
         if(!this.verify) {
@@ -26,7 +31,6 @@ export default class ServerCommandEvents extends AuthenticatedEvents<ServerComma
     }
 
     async afterInsert(entity: ServerCommand, entry: ChangeEntry<ServerCommand>) {
-        const key = `command-${entity.metricGroupID}-${entity.serverID}`;
-        await this.pgEvents.emit(key, entity.commandID)
+        await this.pgEvents.emitOn(this.db.connection, ChannelNames.command(entity), entity.commandID)
     }
 }

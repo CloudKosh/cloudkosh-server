@@ -5,6 +5,8 @@ import Page from "@entity-access/server-pages/dist/Page.js";
 import KoshDbContext from "../../../../../../server/model/KoshDbContext.js";
 import LogItem from "../../../../../../server/model/entities/LogItem.js";
 import ServerLogger from "@entity-access/server-pages/dist/core/ServerLogger.js";
+import PgEvents from "../../../../../../server/services/messaging/PgEvents.js";
+import { ChannelNames } from "../../../../../../common/ChannelNames.js";
 
 @Prepare.authorize
 @Prepare.parseJsonBody
@@ -25,7 +27,12 @@ export default class extends Page {
     @Inject
     private db: KoshDbContext;
 
+    @Inject
+    pgEvents: PgEvents;
+
     async run() {
+
+        const { metricGroupID, serverID } = this;
 
 
         // process lines...
@@ -33,7 +40,12 @@ export default class extends Page {
 
         for(const item of items) {
             try {
-                await this.db.logItems.statements.insert(item);
+                const { containerID } = item;
+                const { logItemID } = await this.db.logItems.statements.insert(item);
+
+                await this.pgEvents.emitOn(this.db.connection, ChannelNames.log({ metricGroupID, serverID, containerID }), logItemID);
+                await this.pgEvents.emitOn(this.db.connection, ChannelNames.log({ metricGroupID }), logItemID);
+
             } catch (error) {
                 ServerLogger.error(error);
             }

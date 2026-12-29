@@ -3,6 +3,7 @@ import { RegisterSingleton } from "@entity-access/entity-access/dist/di/di.js";
 import pg from "pg";
 import { globalEnv } from "../../../globalEnv.js";
 import FileLock from "@entity-access/server-pages/dist/core/FileLock.js";
+import { BaseConnection } from "@entity-access/entity-access/dist/drivers/base/BaseDriver.js";
 
 export type messageTypes = string;
 
@@ -116,6 +117,14 @@ export default class PgEvents {
         })();
     }
 
+    async emitOn(db: BaseConnection, message: messageTypes, payload) {
+        const id = "social_" + message.replace(/[^a-zA-Z0-9]/g, "_");
+        await db.executeQuery({
+            text: "select pg_notify($1,$2)",
+            values: [ id, JSON.stringify(payload || null)]
+        });
+    }
+
     async emit(message: messageTypes, payload) {
         /**
          * Improve sending messages by queueing
@@ -150,13 +159,15 @@ export default class PgEvents {
 
     listenIterable<T = any>(
         message: messageTypes,
-        { highWaterMark = 1000, dropOnOverflow = false } = {}
+        { highWaterMark = 1000, dropOnOverflow = false, signal = void 0 as AbortSignal } = {}
     ): AsyncIterableIterator<{ message: messageTypes; payload: T }> {
         const queue: { message: messageTypes; payload: T }[] = [];
         let pullResolve: ((result: IteratorResult<{ message: messageTypes; payload: T }>) => void) | null = null;
         let pullReject: ((err: Error) => void) | null = null;
         let closed = false;
         let error: Error | null = null;
+
+        signal?.addEventListener("abort", () => pullReject?.(new Error("aborted")));
 
         const subscriptionPromise = this.listen(message, (msg, payload) => {
             if (closed) return;

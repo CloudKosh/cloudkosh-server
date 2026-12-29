@@ -4,6 +4,8 @@ import { Prepare } from "@entity-access/server-pages/dist/decorators/Prepare.js"
 import Page from "@entity-access/server-pages/dist/Page.js";
 import KoshDbContext from "../../../../../../server/model/KoshDbContext.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
+import PgEvents from "../../../../../../server/services/messaging/PgEvents.js";
+import { ChannelNames } from "../../../../../../common/ChannelNames.js";
 
 @Prepare.authorize
 @Prepare.parseJsonBody
@@ -23,6 +25,9 @@ export default class extends Page {
 
     @Inject
     private db: KoshDbContext;
+
+    @Inject
+    private pgEvents: PgEvents;
     
     async run() {
         const { serverGroup, serverID, metricGroupID, hostName } = this;
@@ -41,7 +46,7 @@ export default class extends Page {
             storage
         } = this.body;
 
-        await this.db.metricItems.statements.insert({
+        const metricItemID = await this.db.metricItems.statements.insert({
             serverGroup,
             serverID,
             metricGroupID,
@@ -59,6 +64,8 @@ export default class extends Page {
             storage,
             time
         });
+
+        await this.pgEvents.emitOn(this.db.connection, ChannelNames.stats({ metricGroupID, serverID }), metricItemID);
 
         const dateUpdated = DateTime.now;
 
@@ -87,6 +94,7 @@ export default class extends Page {
                 dateUpdated,
                 status
             })
+            // await this.pgEvents.emitOn(this.db.connection, ChannelNames.stats({ metricGroupID, serverID, containerID }), metricItemID);
         }
 
         return this.json({ success: true });

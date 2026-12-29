@@ -34,7 +34,7 @@ export default class extends Page {
         return Content.readable(Readable.from(this.listenIterable(g)), { status: 200 });
     }
     async * listenIterable(g: string) {
-        for await(const msg of this.pgEvents.listenIterable(g)) {
+        for await(const msg of this.pgEvents.listenIterable(g, { signal: this.signal })) {
             const commandID =  msg.payload;
             const cmd = await this.db.serverCommands
                 .withKeys({ commandID })
