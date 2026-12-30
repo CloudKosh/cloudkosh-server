@@ -94,6 +94,8 @@ export default class extends Page {
 
             yield { data: cmd };
         }
+
+        console.log(`Logs EventSource closed`);
     }
 
 }
