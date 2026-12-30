@@ -1,39 +1,38 @@
-
-const to36 = (n) => BigInt(n).toString(36);
+import { hash } from "node:crypto";
 
 export const ChannelNames = {
 
     log({ metricGroupID, serverID = void 0, container = void 0 }) {
-        let name = `logs-${to36(metricGroupID)}`;
+        let name = metricGroupID;
         if(serverID) {
-            name += `-${to36(serverID)}`;
+            name += `:${serverID}`;
         }
         if(container) {
-            name += `-${to36(container)}`;
+            name += `:${container}`;
         }
-        return name;
+        return `logs-${hash("sha256", name, "base64url")}`;
     },
 
     stats({ metricGroupID, serverID = void 0, containerID = void 0}) {
-        let name = `stats-${to36(metricGroupID)}`;
+        let name = metricGroupID;
         if(serverID) {
-            name += `-${to36(serverID)}`;
+            name += `:${serverID}`;
         }
         if(containerID) {
-            name += `-${to36(containerID)}`;
+            name += `:${containerID}`;
         }
-        return name;
+        return `stats-${hash("sha256", name, "base64url")}`;
     },
 
     command({ metricGroupID, serverID = void 0, containerID = void 0}) {
-        let name = `cmd-${to36(metricGroupID)}`;
+        let name = metricGroupID;
         if(serverID) {
-            name += `-${to36(serverID)}`;
+            name += `:${serverID}`;
         }
         if(containerID) {
-            name += `-${to36(containerID)}`;
+            name += `:${containerID}`;
         }
-        return name;
+        return `cmd-${hash("sha256", name, "base64url")}`;
     },
     
 
