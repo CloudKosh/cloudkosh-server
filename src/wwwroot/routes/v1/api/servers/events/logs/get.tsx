@@ -68,28 +68,31 @@ export default class extends Page {
 
         let items = await q.orderByDescending((x) => x.logItemID).limit(this.size).toArray();
 
-        let lastID = items[0]?.logItemID ?? 0;
-
         items = items.reverse();
+
+        let set = new Set();
 
         for(const item of items) {
             yield { data: item };
+            set.add(item.logItemID);
         }
 
         if(!listen) {
             return;
         }
 
-        for await(const _msg of listen) {
+        for await(const msg of listen) {
 
-            const messages = await q.where({ lastID }, (x, p) => x.logItemID > p.lastID)
-                .orderBy((x) => x.logItemID)
-                .toArray();
-
-            for(const data of messages) {
-                lastID = data.logItemID;
-                yield { data };
+            const logItemID =  msg.payload;
+            if(set?.has(logItemID)) {
+                continue;
             }
+            set = null;
+            const cmd = await this.db.logItems
+                .withKeys({ logItemID })
+                .select();
+
+            yield { data: cmd };
         }
 
         console.log(`Logs EventSource closed`);

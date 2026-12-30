@@ -5,6 +5,7 @@ import Inject from "@entity-access/entity-access/dist/di/di.js";
 import Content from "@entity-access/server-pages/dist/Content.js";
 import KoshDbContext from "../../../../../../../server/model/KoshDbContext.js";
 import PgEvents from "../../../../../../../server/services/messaging/PgEvents.js";
+import { ChannelNames } from "../../../../../../../common/ChannelNames.js";
 
 @Prepare.authorize
 export default class extends Page {
@@ -18,8 +19,8 @@ export default class extends Page {
     @Query("serverID")
     serverID: string;
 
-    @Query("containerID")
-    containerID: string;
+    @Query("container")
+    container: string;
 
     @Inject
     pgEvents: PgEvents;
@@ -31,16 +32,11 @@ export default class extends Page {
 
         this.request.socket.setNoDelay(true);
 
-        const { containerID } = this;
-
-        const g =  containerID
-            ? `stats-${this.metricGroupID}-${this.serverID}-${containerID}`
-            : `stats-${this.metricGroupID}-${this.serverID}`;
-
-        return Content.eventSourceResult(this.listenIterable(g));
+        return Content.eventSourceResult(this.listenIterable());
     }
 
-    async * listenIterable(g: string) {
+    async * listenIterable() {
+        const g = ChannelNames.stats(this);
         for await(const msg of this.pgEvents.listenIterable(g, { signal: this.signal })) {
 
             const metricItemID =  msg.payload;
