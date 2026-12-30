@@ -119,7 +119,7 @@ export default class PgEvents {
     }
 
     async emitOn(db: BaseConnection, message: messageTypes, payload) {
-        const id = hash("sha256", message, "hex");
+        const id = hash("sha256", message, "base64url");
         console.log(`Emit ${id}`);
         await db.executeQuery({
             text: "select pg_notify($1,$2)",
@@ -135,7 +135,7 @@ export default class PgEvents {
             let lastError = null;
             for(let i=0;i<10;i++) {
 
-                const id = hash("sha256", message, "hex");
+                const id = hash("sha256", message, "base64url");
 
                 // locking queue messages
                 using _fx = await FileLock.lock(`pg-events-msg-${id}`);
@@ -250,7 +250,7 @@ export default class PgEvents {
 
     async listen(message: messageTypes, fx: (msg: messageTypes, payload: any) => any): Promise<AsyncDisposable> {
 
-        const id = hash("sha256", message, "hex");
+        const id = hash("sha256", message, "base64url");
         let handlers = this.handlers.get(id);
         if(!handlers) {
             handlers = new Set();
