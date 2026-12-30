@@ -87,11 +87,11 @@ export default class PgEvents {
                         console.error(error);
                     }
                     this._client = null;
-                    this.added.clear();
+                    this.reset();
                 });
                 c.on("end", () => {
                     this._client = null;
-                    this.added.clear();
+                    this.reset();
                 });
                 c.on("notification", async ({ channel, payload}) => {
                     try {
@@ -115,15 +115,20 @@ export default class PgEvents {
                     }
                 });
                 await c.connect();
-                this.added.clear();
-                this.updatedController?.abort();
-                this.updatedController = new AbortController();
+                this.reset();
                 return c;
             } catch (error) {
                 this._client = null;
+                this.reset();
                 console.error(error);
             }
         })();
+    }
+
+    private reset() {
+        this.added.clear();
+        this.updatedController?.abort();
+        this.updatedController = new AbortController();
     }
 
     async emitOn(db: BaseConnection, message: messageTypes, payload) {
