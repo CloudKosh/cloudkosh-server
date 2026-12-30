@@ -53,7 +53,7 @@ export default class PgEvents {
                     }
                     await c.query(`LISTEN "${id}"`);
                     this.added.add(id);
-                    console.log(`LISTENING FOR ${id}`);
+                    // console.log(`LISTENING FOR ${id}`);
                 }
 
                 const { signal } = this.updatedController;
@@ -95,7 +95,7 @@ export default class PgEvents {
                 });
                 c.on("notification", async ({ channel, payload}) => {
                     try {
-                        console.log(`Notification received ${channel}`);
+                        // console.log(`Notification received ${channel}`);
                         payload = JSON.parse(payload);
                         const fx = this.handlers.get(channel);
                         if (fx) {
