@@ -43,7 +43,7 @@ export const renderUIClient = async (page: Page, view?: string, { addScript } : 
                 })};
                 {addScript};
             </script>
-            <link rel="manifest" href="/pwa/manifest.json"/>
+            <link rel="manifest1" href="/pwa/manifest.json"/>
             <style>
                 {`html, body {
                     height: 100vh;
