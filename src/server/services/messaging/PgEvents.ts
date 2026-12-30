@@ -55,8 +55,10 @@ export default class PgEvents {
                     this.added.add(id);
                 }
 
-                while(!this.updatedController.signal.aborted) {
-                    await sleep(15000, this.updatedController.signal);
+                const { signal } = this.updatedController;
+
+                while(!signal.aborted) {
+                    await sleep(15000, signal);
                     await c.query("SELECT 1");
                 }
 
