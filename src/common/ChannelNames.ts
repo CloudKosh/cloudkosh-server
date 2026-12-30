@@ -1,34 +1,37 @@
+
+const to36 = (n) => BigInt(n).toString(36);
+
 export const ChannelNames = {
 
     log({ metricGroupID, serverID = void 0, container = void 0 }) {
-        let name = `logs-${metricGroupID}`;
+        let name = `logs-${to36(metricGroupID)}`;
         if(serverID) {
-            name += `-${serverID}`;
+            name += `-${to36(serverID)}`;
         }
         if(container) {
-            name += `-${container}`;
+            name += `-${to36(container)}`;
         }
         return name;
     },
 
     stats({ metricGroupID, serverID = void 0, containerID = void 0}) {
-        let name = `stats-${metricGroupID}`;
+        let name = `stats-${to36(metricGroupID)}`;
         if(serverID) {
-            name += `-${serverID}`;
+            name += `-${to36(serverID)}`;
         }
         if(containerID) {
-            name += `-${containerID}`;
+            name += `-${to36(containerID)}`;
         }
         return name;
     },
 
     command({ metricGroupID, serverID = void 0, containerID = void 0}) {
-        let name = `cmd-${metricGroupID}`;
+        let name = `cmd-${to36(metricGroupID)}`;
         if(serverID) {
-            name += `-${serverID}`;
+            name += `-${to36(serverID)}`;
         }
         if(containerID) {
-            name += `-${containerID}`;
+            name += `-${to36(containerID)}`;
         }
         return name;
     },
