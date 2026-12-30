@@ -43,7 +43,9 @@ export default class extends Page {
             memoryUsed,
             memoryLimit,
             state,
-            storage
+            storage,
+            created,
+            started
         } = this.body;
 
         const metricItemID = await this.db.metricItems.statements.insert({
@@ -82,18 +84,37 @@ export default class extends Page {
         })
 
         if(container) {
-            await this.db.containerMetrics.withKeys({
-                metricGroupID,
-                container,
-                serverID,
-            }).updateOrInsert({
-                cpu,
-                memory,
-                memoryUsed,
-                memoryLimit,
-                dateUpdated,
-                status
-            })
+
+            if(started || created) {
+                await this.db.containerMetrics.withKeys({
+                    metricGroupID,
+                    container,
+                    serverID,
+                }).updateOrInsert({
+                    cpu,
+                    memory,
+                    memoryUsed,
+                    memoryLimit,
+                    dateUpdated,
+                    created,
+                    started,
+                    status
+                })
+            }else {
+
+                await this.db.containerMetrics.withKeys({
+                    metricGroupID,
+                    container,
+                    serverID,
+                }).updateOrInsert({
+                    cpu,
+                    memory,
+                    memoryUsed,
+                    memoryLimit,
+                    dateUpdated,
+                    status
+                })
+            }
             // await this.pgEvents.emitOn(this.db.connection, ChannelNames.stats({ metricGroupID, serverID, containerID }), metricItemID);
         }
 

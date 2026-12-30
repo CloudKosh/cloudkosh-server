@@ -41,6 +41,12 @@ export default class ContainerMetric {
     @Column({ dataType: "DateTime", default: () => Sql.date.now()})
     dateUpdated: DateTime;
 
+    @Column({ dataType: "DateTime", nullable: true})
+    started: DateTime;
+
+    @Column({ dataType: "DateTime", nullable: true})
+    created: DateTime;
+
     metricGroup: MetricGroup;
 
     @MultiForeignKeys(ServerMetric, {
