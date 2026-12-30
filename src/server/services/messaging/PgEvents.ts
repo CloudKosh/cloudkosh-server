@@ -53,6 +53,7 @@ export default class PgEvents {
                     }
                     await c.query(`LISTEN "${id}"`);
                     this.added.add(id);
+                    console.log(`LISTENING FOR ${id}`);
                 }
 
                 const { signal } = this.updatedController;
@@ -86,8 +87,12 @@ export default class PgEvents {
                         console.error(error);
                     }
                     this._client = null;
+                    this.added.clear();
                 });
-                c.on("end", () => this._client = null);
+                c.on("end", () => {
+                    this._client = null;
+                    this.added.clear();
+                });
                 c.on("notification", async ({ channel, payload}) => {
                     try {
                         console.log(`Notification received ${channel}`);
@@ -264,7 +269,7 @@ export default class PgEvents {
         const handler = { original: message, listening: false, handler: fx };
         handlers.add(handler);
         // client.query(`LISTEN ${id}`).catch(console.error);
-        console.log(`Listening for ${message} as ${id} on pg`);
+        // console.log(`Listening for ${message} as ${id} on pg`);
         return {
             [Symbol.asyncDispose]: async () => {
                 try {
