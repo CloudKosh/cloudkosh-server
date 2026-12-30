@@ -6,6 +6,7 @@ import KoshDbContext from "../../../../../../server/model/KoshDbContext.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import PgEvents from "../../../../../../server/services/messaging/PgEvents.js";
 import { ChannelNames } from "../../../../../../common/ChannelNames.js";
+import ContainerMetric from "../../../../../../server/model/entities/ContainerMetric.js";
 
 @Prepare.authorize
 @Prepare.parseJsonBody
@@ -45,7 +46,8 @@ export default class extends Page {
             state,
             storage,
             created,
-            started
+            started,
+            version
         } = this.body;
 
         const metricItemID = await this.db.metricItems.statements.insert({
@@ -85,36 +87,32 @@ export default class extends Page {
 
         if(container) {
 
-            if(started || created) {
-                await this.db.containerMetrics.withKeys({
-                    metricGroupID,
-                    container,
-                    serverID,
-                }).updateOrInsert({
-                    cpu,
-                    memory,
-                    memoryUsed,
-                    memoryLimit,
-                    dateUpdated,
-                    created,
-                    started,
-                    status
-                })
-            }else {
+            const update = {
+                cpu,
+                memory,
+                memoryUsed,
+                memoryLimit,
+                dateUpdated,
+                status
+            } as Partial<ContainerMetric>;
 
-                await this.db.containerMetrics.withKeys({
-                    metricGroupID,
-                    container,
-                    serverID,
-                }).updateOrInsert({
-                    cpu,
-                    memory,
-                    memoryUsed,
-                    memoryLimit,
-                    dateUpdated,
-                    status
-                })
+            if(started) {
+                update.started = started;
             }
+
+            if(created) {
+                update.created = created;
+            }
+
+            if(version) {
+                update.version = version;
+            }
+
+            await this.db.containerMetrics.withKeys({
+                metricGroupID,
+                container,
+                serverID,
+            }).updateOrInsert(update)
             // await this.pgEvents.emitOn(this.db.connection, ChannelNames.stats({ metricGroupID, serverID, containerID }), metricItemID);
         }
 

@@ -47,6 +47,9 @@ export default class ContainerMetric {
     @Column({ dataType: "DateTime", nullable: true})
     created: DateTime;
 
+    @Column({ dataType: "Char", length: 50, nullable: true })
+    version: string;
+
     metricGroup: MetricGroup;
 
     @MultiForeignKeys(ServerMetric, {
