@@ -4,7 +4,6 @@ import pg from "pg";
 import { globalEnv } from "../../../globalEnv.js";
 import FileLock from "@entity-access/server-pages/dist/core/FileLock.js";
 import { BaseConnection } from "@entity-access/entity-access/dist/drivers/base/BaseDriver.js";
-import { hash } from "node:crypto";
 
 export type messageTypes = string;
 
