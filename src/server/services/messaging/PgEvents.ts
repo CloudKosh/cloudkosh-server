@@ -133,7 +133,7 @@ export default class PgEvents {
 
     async emitOn(db: BaseConnection, message: messageTypes, payload) {
         const id = message;
-        console.log(`Emit ${id}`);
+        // console.log(`Emit ${id}`);
         await db.executeQuery({
             text: "select pg_notify($1,$2)",
             values: [ id, JSON.stringify(payload || null)]
