@@ -89,6 +89,7 @@ export default class extends Page {
 
             const update = {
                 cpu,
+                containerID,
                 memory,
                 memoryUsed,
                 memoryLimit,
