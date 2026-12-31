@@ -4,8 +4,9 @@ import Page from "@entity-access/server-pages/dist/Page.js";
 import PgEvents from "../../../../../../server/services/messaging/PgEvents.js";
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import Content from "@entity-access/server-pages/dist/Content.js";
-import { Readable } from "node:stream";
 import KoshDbContext from "../../../../../../server/model/KoshDbContext.js";
+import { ChannelNames } from "../../../../../../common/ChannelNames.js";
+import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 
 @Prepare.authorize
 export default class extends Page {
@@ -27,20 +28,36 @@ export default class extends Page {
 
     async run() {
 
-        this.request.socket.setNoDelay(true);
-
-        const g = `command-${this.metricGroupID}-${this.serverID}`;
-
-        return Content.readable(Readable.from(this.listenIterable(g)), { status: 200 });
+        return Content.eventSourceResult(this.listenIterable());
     }
-    async * listenIterable(g: string) {
-        for await(const msg of this.pgEvents.listenIterable(g, { signal: this.signal })) {
-            const commandID =  msg.payload;
-            const cmd = await this.db.serverCommands
-                .withKeys({ commandID })
-                .select();
+    async * listenIterable() {
 
-            yield JSON.stringify(cmd) + "\r\n";
+        const { metricGroupID, serverID } = this;
+
+        const g = ChannelNames.command({ metricGroupID, serverID });
+
+        // only last few minutes..
+        let since = DateTime.now.addMinutes(-5);
+
+        const q = this.db.serverCommands.filtered("read")
+            .where({ metricGroupID, serverID}, (x, p) => x.metricGroupID === p.metricGroupID
+                && x.serverID === p.serverID
+                && x.status === "queued");
+
+        let last = 0;
+
+        for(const pending of await q.where({ since }, (x, p) => x.dateCreated > p.since).toArray()) {
+            yield { data: pending };
+            last = pending.commandID;
+        }
+
+        for await(const _msg of this.pgEvents.listenIterable(g, { signal: this.signal })) {
+
+            const all = await q.where({ last}, (x, p)=>x.commandID > p.last).toArray();
+            for(const cmd of all) {
+                yield { data: cmd };
+                last = cmd.commandID;
+            }
         }
     }
 
