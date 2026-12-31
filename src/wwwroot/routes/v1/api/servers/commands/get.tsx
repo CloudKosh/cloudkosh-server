@@ -46,14 +46,18 @@ export default class extends Page {
 
         let last = 0;
 
-        for(const pending of await q.where({ since }, (x, p) => x.dateCreated > p.since).toArray()) {
+        for(const pending of await q.where({ since }, (x, p) => x.dateCreated > p.since)
+                .orderBy((x) => x.commandID)
+                .toArray()) {
             yield { data: pending };
             last = pending.commandID;
         }
 
         for await(const _msg of this.pgEvents.listenIterable(g, { signal: this.signal })) {
 
-            const all = await q.where({ last}, (x, p)=>x.commandID > p.last).toArray();
+            const all = await q.where({ last}, (x, p)=>x.commandID > p.last)
+                .orderBy((x) => x.commandID)
+                .toArray();
             for(const cmd of all) {
                 yield { data: cmd };
                 last = cmd.commandID;
