@@ -23,6 +23,9 @@ export default class ContainerMetric {
     @Column({ dataType: "Char", length: 200, key: true })
     serverID: string;
 
+    @Column({ dataType: "Char", length: 200, nullable: true })
+    containerID: string;
+
     @Column({ dataType: "Char", length: 50, nullable: true })
     status: string;
 
