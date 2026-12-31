@@ -30,6 +30,10 @@ export default class ServerCommandEvents extends AuthenticatedEvents<ServerComma
                             u.userID === p.userID));
     }
 
+    beforeInsert(entity: ServerCommand, entry: ChangeEntry<ServerCommand>) {
+        entity.userID = this.sessionUser.userID;
+    }
+
     async afterInsert(entity: ServerCommand, entry: ChangeEntry<ServerCommand>) {
         await this.pgEvents.emitOn(this.db.connection, ChannelNames.command(entity), entity.commandID)
     }
