@@ -4,6 +4,8 @@ import Page from "@entity-access/server-pages/dist/Page.js";
 import Inject from "@entity-access/entity-access/dist/di/di.js";
 import KoshDbContext from "../../../../../../server/model/KoshDbContext.js";
 import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
+import ServerCommand from "../../../../../../server/model/entities/ServerCommand.js";
+import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 
 @Prepare.authorize
 @Prepare.parseJsonBody
@@ -15,9 +17,6 @@ export default class extends Page {
     @Query("serverID")
     serverID: string;
 
-    @Query("commandID")
-    commandID: number;
-
     @Query("containerID")
     containerID: string;
 
@@ -25,13 +24,24 @@ export default class extends Page {
     db: KoshDbContext;
 
     async run() {
-        let q = this.db.serverCommands.filtered("read").where(this, (x, p) =>
+
+        const {
+            metricGroupID,
+            serverID,
+            containerID,
+            body: {
+                commandID
+            }
+        } = this;
+
+
+        let q = this.db.serverCommands.filtered("read").where({ metricGroupID, serverID, commandID}, (x, p) =>
             x.serverID === p.serverID
             && x.metricGroupID === p.metricGroupID
             && x.commandID === p.commandID
         );
-        if(this.containerID) {
-            q = q.where(this, (x, p) => x.containerID === p.containerID);
+        if(containerID) {
+            q = q.where({ containerID }, (x, p) => x.containerID === p.containerID);
         }
         const cmd = await q.first();
 
@@ -39,10 +49,21 @@ export default class extends Page {
             throw new EntityAccessError(`Can't find command`);
         }
 
-        await this.db.serverCommands.withKeys({ commandID: this.commandID })
-            .update({
-                output: this.body.output
-            })
+        const { output, status } = this.body;
+
+        const update = {} as Partial<ServerCommand>;
+
+        if(output) {
+            update.output = output;
+        }
+        if(status) {
+            update.status = status;
+        }
+
+        update.dateUpdated = DateTime.now;
+
+        await this.db.serverCommands.withKeys({ commandID })
+            .update(update);
 
         return this.json({});
     }
