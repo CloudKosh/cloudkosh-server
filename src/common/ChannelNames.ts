@@ -24,13 +24,10 @@ export const ChannelNames = {
         return `stats-${hash("sha256", name, "base64url")}`;
     },
 
-    command({ metricGroupID, serverID = void 0, containerID = void 0}) {
+    command({ metricGroupID, serverID = void 0}) {
         let name = metricGroupID;
         if(serverID) {
             name += `:${serverID}`;
-        }
-        if(containerID) {
-            name += `:${containerID}`;
         }
         return `cmd-${hash("sha256", name, "base64url")}`;
     },
