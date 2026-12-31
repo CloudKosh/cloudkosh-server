@@ -32,6 +32,7 @@ export default class ServerCommandEvents extends AuthenticatedEvents<ServerComma
 
     beforeInsert(entity: ServerCommand, entry: ChangeEntry<ServerCommand>) {
         entity.userID = this.sessionUser.userID;
+        entity.status = "queued";
     }
 
     async afterInsert(entity: ServerCommand, entry: ChangeEntry<ServerCommand>) {
