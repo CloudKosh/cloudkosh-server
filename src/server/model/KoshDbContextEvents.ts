@@ -33,6 +33,8 @@ import MetricGroup from "./entities/MetricGroup.js";
 import MetricGroupEvents from "./events/MetricGroupEvents.js";
 import MetricGroupUser from "./entities/MetricGroupUser.js";
 import MetricGroupUserEvents from "./events/MetricGroupUserEvents.js";
+import ServerCommand from "./entities/ServerCommand.js";
+import ServerCommandEvents from "./events/ServerCommandEvents.js";
 
 export default class KoshDbContextEvents extends ContextEvents {
 
@@ -52,6 +54,7 @@ export default class KoshDbContextEvents extends ContextEvents {
         this.register(MetricItem, MetricItemEvents);
         this.register(ServerMetric, ServerMetricEvents);
         this.register(ContainerMetric, ContainerMetricEvents);
+        this.register(ServerCommand, ServerCommandEvents);
 
         this.register(Namespace, NamespaceEvents);
         this.register(NamespaceContent, NamespaceContentEvents);
