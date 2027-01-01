@@ -21,7 +21,7 @@ export default class ImportActionWorkflow extends Workflow<number> {
 
     public static queue(c: WorkflowContext, taskID = 0) {
         return c.queue(ImportActionWorkflow, taskID, {
-            id: `import-action-${taskID}-${DateTime.today.msSinceEpoch.toString(36)}`
+            id: `import-action-${taskID.toString(36)}`
         });
     }
 
@@ -41,10 +41,16 @@ export default class ImportActionWorkflow extends Workflow<number> {
             return;
         }
 
+        const start = this.currentTime;
+
         // iterate 1000 times...
         for(let i=0;i<1000;i++) {
             const total = await this.importTask(i);
             if(!total) {
+                break;
+            }
+            const now = this.currentTime;
+            if(now.diff(start).totalHours > 4) {
                 break;
             }
             await this.yield();
