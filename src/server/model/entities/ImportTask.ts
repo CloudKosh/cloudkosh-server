@@ -8,7 +8,7 @@ import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import Sql from "@entity-access/entity-access/dist/sql/Sql.js";
 import { storageTypes, storageTypesType } from "./storageTypes.js";
 
-const statusTypes = [ "started", "failed", "completed" ] as const;
+const statusTypes = [ "started", "failed", "completed", "restart" ] as const;
 export type statusType = typeof statusTypes[number];
 
 

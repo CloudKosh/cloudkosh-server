@@ -73,7 +73,8 @@ export default class ImportTaskEvents extends AuthenticatedEvents<ImportTask> {
             entity.encryptedPrivateKey = this.es.general.encrypt(entity.privateKey);
         }
 
-        if(entity.status !== "completed") {
+        if(entity.status === "restart") {
+            entity.nextToken = null;
             await ImportActionWorkflow.queue(this.wc, entity.taskID);
         }
     }

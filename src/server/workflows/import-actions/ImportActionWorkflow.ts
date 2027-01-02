@@ -74,8 +74,12 @@ export default class ImportActionWorkflow extends Workflow<number> {
 
         const { taskID } = task;
 
-        if(task.status === "completed") {
-            return 0;
+        switch(task.status) {
+            case "completed":
+                return 0;
+            case "restart":
+                await db.importTasks.withKeys({taskID}).update({ status: "started", dateUpdated: DateTime.now });
+                break;
         }
 
         let total = 0;
