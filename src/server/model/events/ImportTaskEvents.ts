@@ -6,6 +6,7 @@ import Inject from "@entity-access/entity-access/dist/di/di.js";
 import WorkflowContext from "@entity-access/entity-access/dist/workflows/WorkflowContext.js";
 import ImportActionWorkflow from "../../workflows/import-actions/ImportActionWorkflow.js";
 import EncryptionService from "../../services/encryption/EncryptionService.js";
+import EntityAccessError from "@entity-access/entity-access/dist/common/EntityAccessError.js";
 
 export default class ImportTaskEvents extends AuthenticatedEvents<ImportTask> {
 
@@ -74,6 +75,12 @@ export default class ImportTaskEvents extends AuthenticatedEvents<ImportTask> {
         }
 
         if(entity.status === "restart") {
+
+            const status = entry.getChange("status");
+            if(!/(completed|failed)/i.test(status.oldValue)) {
+                throw new EntityAccessError(`Cannot modify import task since it is running`);
+            }
+
             entity.nextToken = null;
             await ImportActionWorkflow.queue(this.wc, entity.taskID);
         }
