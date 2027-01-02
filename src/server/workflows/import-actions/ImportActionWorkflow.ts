@@ -74,6 +74,10 @@ export default class ImportActionWorkflow extends Workflow<number> {
 
         const { taskID } = task;
 
+        if(task.status === "completed") {
+            return 0;
+        }
+
         let total = 0;
 
         try {
