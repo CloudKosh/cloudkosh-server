@@ -35,6 +35,8 @@ import MetricGroupUser from "./entities/MetricGroupUser.js";
 import MetricGroupUserEvents from "./events/MetricGroupUserEvents.js";
 import ServerCommand from "./entities/ServerCommand.js";
 import ServerCommandEvents from "./events/ServerCommandEvents.js";
+import BucketFolder from "./entities/BucketFolder.js";
+import BucketFolderEvents from "./events/BucketFolderEvents.js";
 
 export default class KoshDbContextEvents extends ContextEvents {
 
@@ -44,6 +46,7 @@ export default class KoshDbContextEvents extends ContextEvents {
         this.register(AccessToken, AccessTokenEvents);
         this.register(Bucket, BucketEvents);
         this.register(BucketFile, BucketFileEvents);
+        this.register(BucketFolder, BucketFolderEvents);
         this.register(FileBlock, FileBlockEvents);
         this.register(LoginSession, LoginSessionEvents);
         this.register(ImportTask, ImportTaskEvents);

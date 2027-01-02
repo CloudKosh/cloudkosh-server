@@ -8,6 +8,8 @@ import CleanPartialContentWorkflow from "./clean/CleanPartialContentWorkflow.js"
 import CleanPartialUploadWorkflow from "./clean/CleanPartialUploadWorkflow.js";
 import CleanStaleContentWorkflow from "./clean/CleanStaleContentWorkflow.js";
 import CleanTraceWorkflow from "./clean/CleanTraceWorkflow.js";
+import ReplicationWorkflow from "./replicate/ReplicationWorkflow.js";
+import UpdateFoldersWorkflow from "./folder/UpdateFoldersWorkflow.js";
 
 export default class KoshWorkflowContext extends AppWorkflowContext {
 
@@ -22,6 +24,10 @@ export default class KoshWorkflowContext extends AppWorkflowContext {
         this.register(CleanTraceWorkflow);
 
         this.register(ImportActionWorkflow);
+
+        this.register(UpdateFoldersWorkflow);
+
+        this.register(ReplicationWorkflow);
     }
 
 

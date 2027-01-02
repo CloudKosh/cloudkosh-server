@@ -7,6 +7,7 @@ import type BucketFileVersion from "./BucketFileVersion.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import { RelateTo } from "@entity-access/entity-access/dist/decorators/Relate.js";
 import Bucket from "./Bucket.js";
+import BucketFolder from "./BucketFolder.js";
 
 @Table("BucketFiles")
 @Index({
@@ -76,8 +77,16 @@ export default class BucketFile {
     })
     depth: number;
 
+    @Column({ dataType: "BigInt", nullable: true})
+    @RelateTo(BucketFolder, {
+        property: (x) => x.folder,
+        inverseProperty: (x) => x.files
+    })
+    bucketFolderID: number;
+
     bucket: Bucket;
     blocks: FileBlock[];
     versions: BucketFileVersion[];
+    folder: BucketFolder;
 
 }

@@ -7,6 +7,7 @@ import ReplicationWorkflow from "../replicate/ReplicationWorkflow.js";
 import CleanPartialUploadWorkflow from "../clean/CleanPartialUploadWorkflow.js";
 import CleanStaleContentWorkflow from "../clean/CleanStaleContentWorkflow.js";
 import CleanTraceWorkflow from "../clean/CleanTraceWorkflow.js";
+import UpdateFoldersWorkflow from "../folder/UpdateFoldersWorkflow.js";
 
 export default class DailyWorkflow extends Workflow {
 
@@ -44,5 +45,7 @@ export default class DailyWorkflow extends Workflow {
         await CleanStaleContentWorkflow.queue(this.context);
         await CleanTraceWorkflow.queue(this.context);
         await ReplicationWorkflow.queue(this.context);
+
+        await UpdateFoldersWorkflow.queue(this.context);
     }
 }

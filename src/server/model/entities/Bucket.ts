@@ -9,6 +9,7 @@ import type BucketFile from "./BucketFile.js";
 import DateTime from "@entity-access/entity-access/dist/types/DateTime.js";
 import type AccessToken from "./AccessToken.js";
 import type ImportTask from "./ImportTask.js";
+import type BucketFolder from "./BucketFolder.js";
 
 @Table("Buckets")
 @Index({
@@ -76,5 +77,6 @@ export default class Bucket {
     bucketFiles: BucketFile[];
     accessTokens: AccessToken[];
     importTasks: ImportTask[];
+    folders: BucketFolder[];
 
 }

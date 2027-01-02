@@ -22,6 +22,7 @@ import ContainerMetric from "./entities/ContainerMetric.js";
 import MetricGroup from "./entities/MetricGroup.js";
 import MetricGroupUser from "./entities/MetricGroupUser.js";
 import ServerCommand from "./entities/ServerCommand.js";
+import BucketFolder from "./entities/BucketFolder.js";
 
 export default class KoshDbContext extends AppDbContext {
 
@@ -30,6 +31,8 @@ export default class KoshDbContext extends AppDbContext {
     public locks = this.model.register(DbLock);
     
     public buckets = this.model.register(Bucket);
+
+    public bucketFolders = this.model.register(BucketFolder);
 
     public bucketFiles = this.model.register(BucketFile);
 
